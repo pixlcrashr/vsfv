@@ -102,6 +102,11 @@ func (f *Factory) Organization() *OrganizationRepository {
 	return NewOrganizationRepository(f.db)
 }
 
+// Reservation returns a ReservationRepository bound to the Factory's handle.
+func (f *Factory) Reservation() *ReservationRepository {
+	return NewReservationRepository(f.db)
+}
+
 // OrganizationSubmissionSettings returns an
 // OrganizationSubmissionSettingsRepository bound to the Factory's handle.
 func (f *Factory) OrganizationSubmissionSettings() *OrganizationSubmissionSettingsRepository {

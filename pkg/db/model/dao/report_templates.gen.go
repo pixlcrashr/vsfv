@@ -149,11 +149,29 @@ func newReportTemplate(db *gorm.DB, opts ...gen.DOOption) reportTemplate {
 						DebitLedgerAccount struct {
 							field.RelationField
 						}
+						Reservation struct {
+							field.RelationField
+							Organization struct {
+								field.RelationField
+							}
+							Budget struct {
+								field.RelationField
+							}
+							BudgetRevision struct {
+								field.RelationField
+							}
+							Account struct {
+								field.RelationField
+							}
+						}
 						TransactionAssignments struct {
 							field.RelationField
 						}
 					}
 					Account struct {
+						field.RelationField
+					}
+					Reservation struct {
 						field.RelationField
 					}
 				}
@@ -270,11 +288,29 @@ func newReportTemplate(db *gorm.DB, opts ...gen.DOOption) reportTemplate {
 						DebitLedgerAccount struct {
 							field.RelationField
 						}
+						Reservation struct {
+							field.RelationField
+							Organization struct {
+								field.RelationField
+							}
+							Budget struct {
+								field.RelationField
+							}
+							BudgetRevision struct {
+								field.RelationField
+							}
+							Account struct {
+								field.RelationField
+							}
+						}
 						TransactionAssignments struct {
 							field.RelationField
 						}
 					}
 					Account struct {
+						field.RelationField
+					}
+					Reservation struct {
 						field.RelationField
 					}
 				}
@@ -484,11 +520,29 @@ func newReportTemplate(db *gorm.DB, opts ...gen.DOOption) reportTemplate {
 						DebitLedgerAccount struct {
 							field.RelationField
 						}
+						Reservation struct {
+							field.RelationField
+							Organization struct {
+								field.RelationField
+							}
+							Budget struct {
+								field.RelationField
+							}
+							BudgetRevision struct {
+								field.RelationField
+							}
+							Account struct {
+								field.RelationField
+							}
+						}
 						TransactionAssignments struct {
 							field.RelationField
 						}
 					}
 					Account struct {
+						field.RelationField
+					}
+					Reservation struct {
 						field.RelationField
 					}
 				}{
@@ -517,6 +571,21 @@ func newReportTemplate(db *gorm.DB, opts ...gen.DOOption) reportTemplate {
 						}
 						DebitLedgerAccount struct {
 							field.RelationField
+						}
+						Reservation struct {
+							field.RelationField
+							Organization struct {
+								field.RelationField
+							}
+							Budget struct {
+								field.RelationField
+							}
+							BudgetRevision struct {
+								field.RelationField
+							}
+							Account struct {
+								field.RelationField
+							}
 						}
 						TransactionAssignments struct {
 							field.RelationField
@@ -562,6 +631,43 @@ func newReportTemplate(db *gorm.DB, opts ...gen.DOOption) reportTemplate {
 						}{
 							RelationField: field.NewRelation("Organization.AccountGroupAssignments.Account.TransactionAssignments.Transaction.DebitLedgerAccount", "model.LedgerAccount"),
 						},
+						Reservation: struct {
+							field.RelationField
+							Organization struct {
+								field.RelationField
+							}
+							Budget struct {
+								field.RelationField
+							}
+							BudgetRevision struct {
+								field.RelationField
+							}
+							Account struct {
+								field.RelationField
+							}
+						}{
+							RelationField: field.NewRelation("Organization.AccountGroupAssignments.Account.TransactionAssignments.Transaction.Reservation", "model.Reservation"),
+							Organization: struct {
+								field.RelationField
+							}{
+								RelationField: field.NewRelation("Organization.AccountGroupAssignments.Account.TransactionAssignments.Transaction.Reservation.Organization", "model.Organization"),
+							},
+							Budget: struct {
+								field.RelationField
+							}{
+								RelationField: field.NewRelation("Organization.AccountGroupAssignments.Account.TransactionAssignments.Transaction.Reservation.Budget", "model.Budget"),
+							},
+							BudgetRevision: struct {
+								field.RelationField
+							}{
+								RelationField: field.NewRelation("Organization.AccountGroupAssignments.Account.TransactionAssignments.Transaction.Reservation.BudgetRevision", "model.BudgetRevision"),
+							},
+							Account: struct {
+								field.RelationField
+							}{
+								RelationField: field.NewRelation("Organization.AccountGroupAssignments.Account.TransactionAssignments.Transaction.Reservation.Account", "model.Account"),
+							},
+						},
 						TransactionAssignments: struct {
 							field.RelationField
 						}{
@@ -572,6 +678,11 @@ func newReportTemplate(db *gorm.DB, opts ...gen.DOOption) reportTemplate {
 						field.RelationField
 					}{
 						RelationField: field.NewRelation("Organization.AccountGroupAssignments.Account.TransactionAssignments.Account", "model.Account"),
+					},
+					Reservation: struct {
+						field.RelationField
+					}{
+						RelationField: field.NewRelation("Organization.AccountGroupAssignments.Account.TransactionAssignments.Reservation", "model.Reservation"),
 					},
 				},
 			},
@@ -972,11 +1083,29 @@ type reportTemplateBelongsToOrganization struct {
 					DebitLedgerAccount struct {
 						field.RelationField
 					}
+					Reservation struct {
+						field.RelationField
+						Organization struct {
+							field.RelationField
+						}
+						Budget struct {
+							field.RelationField
+						}
+						BudgetRevision struct {
+							field.RelationField
+						}
+						Account struct {
+							field.RelationField
+						}
+					}
 					TransactionAssignments struct {
 						field.RelationField
 					}
 				}
 				Account struct {
+					field.RelationField
+				}
+				Reservation struct {
 					field.RelationField
 				}
 			}

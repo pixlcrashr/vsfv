@@ -124,6 +124,25 @@ type BudgetRevision struct {
 	DisplayDescription string        `xml:"displayDescription,attr,omitempty"`
 	Date               string        `xml:"date,attr"`
 	AccountValues      []BudgetValue `xml:"accountValues>accountValue"`
+	Reservations       []Reservation `xml:"reservations>reservation,omitempty"`
+}
+
+// Reservation reserves an amount of a budget revision's account for internal
+// purposes. DecayTime is an RFC 3339 timestamp after which the reservation
+// counts as decayed (computed at read time); omitted means it never decays.
+// ApprovedAt is a calendar date (YYYY-MM-DD); omitted means unapproved.
+type Reservation struct {
+	ID                 string   `xml:"id,attr"`
+	CustomID           string   `xml:"customId,attr,omitempty"`
+	AccountID          string   `xml:"accountId,attr"`
+	DisplayName        string   `xml:"displayName,attr"`
+	DisplayDescription string   `xml:"displayDescription,attr,omitempty"`
+	Value              string   `xml:"value,attr"`
+	DecayTime          string   `xml:"decayTime,attr,omitempty"`
+	ApprovedAt         string   `xml:"approvedAt,attr,omitempty"`
+	ApprovedBy         string   `xml:"approvedBy,attr,omitempty"`
+	ApprovedWhere      string   `xml:"approvedWhere,attr,omitempty"`
+	Owners             []string `xml:"owners>owner,omitempty"`
 }
 
 // Transaction represents a journal entry.
@@ -145,6 +164,9 @@ type Transaction struct {
 type TransactionAssignment struct {
 	AccountID string `xml:"accountId,attr"`
 	Value     string `xml:"value,attr"`
+	// ReservationID optionally references the reservation covering this
+	// assignment (a reservation id from the document's budget revisions).
+	ReservationID string `xml:"reservationId,attr,omitempty"`
 }
 
 // Marshal encodes a document with a standard XML header.

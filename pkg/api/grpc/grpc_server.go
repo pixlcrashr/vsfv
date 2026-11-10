@@ -43,6 +43,7 @@ func NewGRPCServer(addr string, svc *services.Services, opts ...googlegrpc.Serve
 	gen.RegisterLedgerAccountServiceServer(s, svc.LedgerAccount)
 	gen.RegisterTransactionServiceServer(s, svc.Transaction)
 	gen.RegisterTransactionAssignmentServiceServer(s, svc.TransactionAssignment)
+	gen.RegisterReservationServiceServer(s, svc.Reservation)
 	gen.RegisterReportTemplateServiceServer(s, svc.ReportTemplate)
 	gen.RegisterReportServiceServer(s, svc.Report)
 	gen.RegisterAuditLogServiceServer(s, svc.AuditLog)

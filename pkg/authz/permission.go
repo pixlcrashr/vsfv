@@ -33,6 +33,7 @@ const (
 	ResourceLedgerAccount   = "ledgerAccount"
 	ResourceLedgerYear      = "ledgerYear"
 	ResourceTransactions    = "transactions"
+	ResourceReservations    = "reservations"
 	ResourceMatrix          = "matrix"
 	ResourceReports         = "reports"
 	ResourceReportTemplates = "reportTemplates"

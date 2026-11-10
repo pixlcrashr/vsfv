@@ -40,6 +40,7 @@ func newTransaction_(db *gorm.DB, opts ...gen.DOOption) transaction_ {
 	_transaction_.DocumentDate = field.NewTime(tableName, "document_date")
 	_transaction_.UpdatedAt = field.NewTime(tableName, "updated_at")
 	_transaction_.CreatedAt = field.NewTime(tableName, "created_at")
+	_transaction_.ReservationID = field.NewField(tableName, "reservation_id")
 	_transaction_.TransactionAssignments = transaction_HasManyTransactionAssignments{
 		db: db.Session(&gorm.Session{}),
 
@@ -169,6 +170,21 @@ func newTransaction_(db *gorm.DB, opts ...gen.DOOption) transaction_ {
 					}
 					DebitLedgerAccount struct {
 						field.RelationField
+					}
+					Reservation struct {
+						field.RelationField
+						Organization struct {
+							field.RelationField
+						}
+						Budget struct {
+							field.RelationField
+						}
+						BudgetRevision struct {
+							field.RelationField
+						}
+						Account struct {
+							field.RelationField
+						}
 					}
 					TransactionAssignments struct {
 						field.RelationField
@@ -658,6 +674,21 @@ func newTransaction_(db *gorm.DB, opts ...gen.DOOption) transaction_ {
 					DebitLedgerAccount struct {
 						field.RelationField
 					}
+					Reservation struct {
+						field.RelationField
+						Organization struct {
+							field.RelationField
+						}
+						Budget struct {
+							field.RelationField
+						}
+						BudgetRevision struct {
+							field.RelationField
+						}
+						Account struct {
+							field.RelationField
+						}
+					}
 					TransactionAssignments struct {
 						field.RelationField
 					}
@@ -683,6 +714,21 @@ func newTransaction_(db *gorm.DB, opts ...gen.DOOption) transaction_ {
 					DebitLedgerAccount struct {
 						field.RelationField
 					}
+					Reservation struct {
+						field.RelationField
+						Organization struct {
+							field.RelationField
+						}
+						Budget struct {
+							field.RelationField
+						}
+						BudgetRevision struct {
+							field.RelationField
+						}
+						Account struct {
+							field.RelationField
+						}
+					}
 					TransactionAssignments struct {
 						field.RelationField
 					}
@@ -702,6 +748,43 @@ func newTransaction_(db *gorm.DB, opts ...gen.DOOption) transaction_ {
 						field.RelationField
 					}{
 						RelationField: field.NewRelation("TransactionAssignments.Organization.LedgerAccounts.CreditTransactions.DebitLedgerAccount", "model.LedgerAccount"),
+					},
+					Reservation: struct {
+						field.RelationField
+						Organization struct {
+							field.RelationField
+						}
+						Budget struct {
+							field.RelationField
+						}
+						BudgetRevision struct {
+							field.RelationField
+						}
+						Account struct {
+							field.RelationField
+						}
+					}{
+						RelationField: field.NewRelation("TransactionAssignments.Organization.LedgerAccounts.CreditTransactions.Reservation", "model.Reservation"),
+						Organization: struct {
+							field.RelationField
+						}{
+							RelationField: field.NewRelation("TransactionAssignments.Organization.LedgerAccounts.CreditTransactions.Reservation.Organization", "model.Organization"),
+						},
+						Budget: struct {
+							field.RelationField
+						}{
+							RelationField: field.NewRelation("TransactionAssignments.Organization.LedgerAccounts.CreditTransactions.Reservation.Budget", "model.Budget"),
+						},
+						BudgetRevision: struct {
+							field.RelationField
+						}{
+							RelationField: field.NewRelation("TransactionAssignments.Organization.LedgerAccounts.CreditTransactions.Reservation.BudgetRevision", "model.BudgetRevision"),
+						},
+						Account: struct {
+							field.RelationField
+						}{
+							RelationField: field.NewRelation("TransactionAssignments.Organization.LedgerAccounts.CreditTransactions.Reservation.Account", "model.Account"),
+						},
 					},
 					TransactionAssignments: struct {
 						field.RelationField
@@ -871,6 +954,11 @@ func newTransaction_(db *gorm.DB, opts ...gen.DOOption) transaction_ {
 		}{
 			RelationField: field.NewRelation("TransactionAssignments.Account", "model.Account"),
 		},
+		Reservation: struct {
+			field.RelationField
+		}{
+			RelationField: field.NewRelation("TransactionAssignments.Reservation", "model.Reservation"),
+		},
 	}
 
 	_transaction_.Organization = transaction_BelongsToOrganization{
@@ -889,6 +977,12 @@ func newTransaction_(db *gorm.DB, opts ...gen.DOOption) transaction_ {
 		db: db.Session(&gorm.Session{}),
 
 		RelationField: field.NewRelation("DebitLedgerAccount", "model.LedgerAccount"),
+	}
+
+	_transaction_.Reservation = transaction_BelongsToReservation{
+		db: db.Session(&gorm.Session{}),
+
+		RelationField: field.NewRelation("Reservation", "model.Reservation"),
 	}
 
 	_transaction_.fillFieldMap()
@@ -913,6 +1007,7 @@ type transaction_ struct {
 	DocumentDate           field.Time
 	UpdatedAt              field.Time
 	CreatedAt              field.Time
+	ReservationID          field.Field
 	TransactionAssignments transaction_HasManyTransactionAssignments
 
 	Organization transaction_BelongsToOrganization
@@ -920,6 +1015,8 @@ type transaction_ struct {
 	CreditLedgerAccount transaction_BelongsToCreditLedgerAccount
 
 	DebitLedgerAccount transaction_BelongsToDebitLedgerAccount
+
+	Reservation transaction_BelongsToReservation
 
 	fieldMap map[string]field.Expr
 }
@@ -949,6 +1046,7 @@ func (t *transaction_) updateTableName(table string) *transaction_ {
 	t.DocumentDate = field.NewTime(table, "document_date")
 	t.UpdatedAt = field.NewTime(table, "updated_at")
 	t.CreatedAt = field.NewTime(table, "created_at")
+	t.ReservationID = field.NewField(table, "reservation_id")
 
 	t.fillFieldMap()
 
@@ -977,7 +1075,7 @@ func (t *transaction_) GetFieldByName(fieldName string) (field.OrderExpr, bool) 
 }
 
 func (t *transaction_) fillFieldMap() {
-	t.fieldMap = make(map[string]field.Expr, 17)
+	t.fieldMap = make(map[string]field.Expr, 19)
 	t.fieldMap["id"] = t.ID
 	t.fieldMap["custom_id"] = t.CustomID
 	t.fieldMap["journal_key"] = t.JournalKey
@@ -991,6 +1089,7 @@ func (t *transaction_) fillFieldMap() {
 	t.fieldMap["document_date"] = t.DocumentDate
 	t.fieldMap["updated_at"] = t.UpdatedAt
 	t.fieldMap["created_at"] = t.CreatedAt
+	t.fieldMap["reservation_id"] = t.ReservationID
 
 }
 
@@ -1004,6 +1103,8 @@ func (t transaction_) clone(db *gorm.DB) transaction_ {
 	t.CreditLedgerAccount.db.Statement.ConnPool = db.Statement.ConnPool
 	t.DebitLedgerAccount.db = db.Session(&gorm.Session{Initialized: true})
 	t.DebitLedgerAccount.db.Statement.ConnPool = db.Statement.ConnPool
+	t.Reservation.db = db.Session(&gorm.Session{Initialized: true})
+	t.Reservation.db.Statement.ConnPool = db.Statement.ConnPool
 	return t
 }
 
@@ -1013,6 +1114,7 @@ func (t transaction_) replaceDB(db *gorm.DB) transaction_ {
 	t.Organization.db = db.Session(&gorm.Session{})
 	t.CreditLedgerAccount.db = db.Session(&gorm.Session{})
 	t.DebitLedgerAccount.db = db.Session(&gorm.Session{})
+	t.Reservation.db = db.Session(&gorm.Session{})
 	return t
 }
 
@@ -1147,6 +1249,21 @@ type transaction_HasManyTransactionAssignments struct {
 				DebitLedgerAccount struct {
 					field.RelationField
 				}
+				Reservation struct {
+					field.RelationField
+					Organization struct {
+						field.RelationField
+					}
+					Budget struct {
+						field.RelationField
+					}
+					BudgetRevision struct {
+						field.RelationField
+					}
+					Account struct {
+						field.RelationField
+					}
+				}
 				TransactionAssignments struct {
 					field.RelationField
 				}
@@ -1211,6 +1328,9 @@ type transaction_HasManyTransactionAssignments struct {
 		field.RelationField
 	}
 	Account struct {
+		field.RelationField
+	}
+	Reservation struct {
 		field.RelationField
 	}
 }
@@ -1529,6 +1649,87 @@ func (a transaction_BelongsToDebitLedgerAccountTx) Count() int64 {
 }
 
 func (a transaction_BelongsToDebitLedgerAccountTx) Unscoped() *transaction_BelongsToDebitLedgerAccountTx {
+	a.tx = a.tx.Unscoped()
+	return &a
+}
+
+type transaction_BelongsToReservation struct {
+	db *gorm.DB
+
+	field.RelationField
+}
+
+func (a transaction_BelongsToReservation) Where(conds ...field.Expr) *transaction_BelongsToReservation {
+	if len(conds) == 0 {
+		return &a
+	}
+
+	exprs := make([]clause.Expression, 0, len(conds))
+	for _, cond := range conds {
+		exprs = append(exprs, cond.BeCond().(clause.Expression))
+	}
+	a.db = a.db.Clauses(clause.Where{Exprs: exprs})
+	return &a
+}
+
+func (a transaction_BelongsToReservation) WithContext(ctx context.Context) *transaction_BelongsToReservation {
+	a.db = a.db.WithContext(ctx)
+	return &a
+}
+
+func (a transaction_BelongsToReservation) Session(session *gorm.Session) *transaction_BelongsToReservation {
+	a.db = a.db.Session(session)
+	return &a
+}
+
+func (a transaction_BelongsToReservation) Model(m *model.Transaction_) *transaction_BelongsToReservationTx {
+	return &transaction_BelongsToReservationTx{a.db.Model(m).Association(a.Name())}
+}
+
+func (a transaction_BelongsToReservation) Unscoped() *transaction_BelongsToReservation {
+	a.db = a.db.Unscoped()
+	return &a
+}
+
+type transaction_BelongsToReservationTx struct{ tx *gorm.Association }
+
+func (a transaction_BelongsToReservationTx) Find() (result *model.Reservation, err error) {
+	return result, a.tx.Find(&result)
+}
+
+func (a transaction_BelongsToReservationTx) Append(values ...*model.Reservation) (err error) {
+	targetValues := make([]interface{}, len(values))
+	for i, v := range values {
+		targetValues[i] = v
+	}
+	return a.tx.Append(targetValues...)
+}
+
+func (a transaction_BelongsToReservationTx) Replace(values ...*model.Reservation) (err error) {
+	targetValues := make([]interface{}, len(values))
+	for i, v := range values {
+		targetValues[i] = v
+	}
+	return a.tx.Replace(targetValues...)
+}
+
+func (a transaction_BelongsToReservationTx) Delete(values ...*model.Reservation) (err error) {
+	targetValues := make([]interface{}, len(values))
+	for i, v := range values {
+		targetValues[i] = v
+	}
+	return a.tx.Delete(targetValues...)
+}
+
+func (a transaction_BelongsToReservationTx) Clear() error {
+	return a.tx.Clear()
+}
+
+func (a transaction_BelongsToReservationTx) Count() int64 {
+	return a.tx.Count()
+}
+
+func (a transaction_BelongsToReservationTx) Unscoped() *transaction_BelongsToReservationTx {
 	a.tx = a.tx.Unscoped()
 	return &a
 }

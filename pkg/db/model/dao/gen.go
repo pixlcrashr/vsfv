@@ -39,6 +39,8 @@ var (
 	OrganizationSubmissionSettings *organizationSubmissionSettings
 	Report                         *report
 	ReportTemplate                 *reportTemplate
+	Reservation                    *reservation
+	ReservationSequence            *reservationSequence
 	Submission                     *submission
 	SubmissionAttachment           *submissionAttachment
 	SubmissionComment              *submissionComment
@@ -76,6 +78,8 @@ func SetDefault(db *gorm.DB, opts ...gen.DOOption) {
 	OrganizationSubmissionSettings = &Q.OrganizationSubmissionSettings
 	Report = &Q.Report
 	ReportTemplate = &Q.ReportTemplate
+	Reservation = &Q.Reservation
+	ReservationSequence = &Q.ReservationSequence
 	Submission = &Q.Submission
 	SubmissionAttachment = &Q.SubmissionAttachment
 	SubmissionComment = &Q.SubmissionComment
@@ -114,6 +118,8 @@ func Use(db *gorm.DB, opts ...gen.DOOption) *Query {
 		OrganizationSubmissionSettings: newOrganizationSubmissionSettings(db, opts...),
 		Report:                         newReport(db, opts...),
 		ReportTemplate:                 newReportTemplate(db, opts...),
+		Reservation:                    newReservation(db, opts...),
+		ReservationSequence:            newReservationSequence(db, opts...),
 		Submission:                     newSubmission(db, opts...),
 		SubmissionAttachment:           newSubmissionAttachment(db, opts...),
 		SubmissionComment:              newSubmissionComment(db, opts...),
@@ -153,6 +159,8 @@ type Query struct {
 	OrganizationSubmissionSettings organizationSubmissionSettings
 	Report                         report
 	ReportTemplate                 reportTemplate
+	Reservation                    reservation
+	ReservationSequence            reservationSequence
 	Submission                     submission
 	SubmissionAttachment           submissionAttachment
 	SubmissionComment              submissionComment
@@ -193,6 +201,8 @@ func (q *Query) clone(db *gorm.DB) *Query {
 		OrganizationSubmissionSettings: q.OrganizationSubmissionSettings.clone(db),
 		Report:                         q.Report.clone(db),
 		ReportTemplate:                 q.ReportTemplate.clone(db),
+		Reservation:                    q.Reservation.clone(db),
+		ReservationSequence:            q.ReservationSequence.clone(db),
 		Submission:                     q.Submission.clone(db),
 		SubmissionAttachment:           q.SubmissionAttachment.clone(db),
 		SubmissionComment:              q.SubmissionComment.clone(db),
@@ -240,6 +250,8 @@ func (q *Query) ReplaceDB(db *gorm.DB) *Query {
 		OrganizationSubmissionSettings: q.OrganizationSubmissionSettings.replaceDB(db),
 		Report:                         q.Report.replaceDB(db),
 		ReportTemplate:                 q.ReportTemplate.replaceDB(db),
+		Reservation:                    q.Reservation.replaceDB(db),
+		ReservationSequence:            q.ReservationSequence.replaceDB(db),
 		Submission:                     q.Submission.replaceDB(db),
 		SubmissionAttachment:           q.SubmissionAttachment.replaceDB(db),
 		SubmissionComment:              q.SubmissionComment.replaceDB(db),
@@ -277,6 +289,8 @@ type queryCtx struct {
 	OrganizationSubmissionSettings IOrganizationSubmissionSettingsDo
 	Report                         IReportDo
 	ReportTemplate                 IReportTemplateDo
+	Reservation                    IReservationDo
+	ReservationSequence            IReservationSequenceDo
 	Submission                     ISubmissionDo
 	SubmissionAttachment           ISubmissionAttachmentDo
 	SubmissionComment              ISubmissionCommentDo
@@ -314,6 +328,8 @@ func (q *Query) WithContext(ctx context.Context) *queryCtx {
 		OrganizationSubmissionSettings: q.OrganizationSubmissionSettings.WithContext(ctx),
 		Report:                         q.Report.WithContext(ctx),
 		ReportTemplate:                 q.ReportTemplate.WithContext(ctx),
+		Reservation:                    q.Reservation.WithContext(ctx),
+		ReservationSequence:            q.ReservationSequence.WithContext(ctx),
 		Submission:                     q.Submission.WithContext(ctx),
 		SubmissionAttachment:           q.SubmissionAttachment.WithContext(ctx),
 		SubmissionComment:              q.SubmissionComment.WithContext(ctx),

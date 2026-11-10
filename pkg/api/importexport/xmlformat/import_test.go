@@ -55,7 +55,7 @@ func TestImportExportRoundtrip(t *testing.T) {
 				{
 					ID:          "20000000-0000-0000-0000-000000000001",
 					Code:        "1000",
-					Type: "liquidity",
+					Type:        "liquidity",
 					DisplayName: "Bank",
 				},
 			},
@@ -121,6 +121,7 @@ func TestImportExportRoundtrip(t *testing.T) {
 		BudgetAccountValueRepo:         repository.NewBudgetAccountValueRepository(dbConn),
 		BudgetRevisionRepo:             repository.NewBudgetRevisionRepository(dbConn),
 		BudgetRevisionAccountValueRepo: repository.NewBudgetRevisionAccountValueRepository(dbConn),
+		ReservationRepo:                repository.NewReservationRepository(dbConn),
 		LedgerAccountRepo:              repository.NewLedgerAccountRepository(dbConn),
 		LedgerYearRepo:                 repository.NewLedgerYearRepository(dbConn),
 		TransactionRepo:                repository.NewTransactionRepository(dbConn),
@@ -267,7 +268,7 @@ func TestImportAutoCreatesMissingLedgerAccount(t *testing.T) {
 				{
 					ID:          "20000000-0000-0000-0000-000000000001",
 					Code:        "1000",
-					Type: "liquidity",
+					Type:        "liquidity",
 					DisplayName: "Bank",
 				},
 			},

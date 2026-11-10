@@ -50,6 +50,15 @@ message TransactionAssignment {
   // The assigned value amount.
   Decimal value = 5 [(google.api.field_behavior) = REQUIRED];
 
+  // Resource name of the reservation this assignment is covered by, if any.
+  // When set, the reservation must belong to the same account as the
+  // assignment. Empty means the assignment has no reservation.
+  // Format: organizations/{organization}/budgets/{budget}/revisions/{revision}/reservations/{reservation}
+  string reservation = 8 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = {type: "vsfv.pixlcrashr.dev/Reservation"}
+  ];
+
   // Last modification timestamp.
   google.protobuf.Timestamp update_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
 
@@ -82,7 +91,7 @@ message ListTransactionAssignmentsRequest {
   string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
 
   // Filter expression conforming to AIP-160.
-  // Supported fields: account.
+  // Supported fields: account, reservation.
   // Example: "account=\"organizations/{organization}/accounts/{account}\"".
   string filter = 4 [(google.api.field_behavior) = OPTIONAL];
 

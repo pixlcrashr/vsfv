@@ -57,7 +57,11 @@ type Transaction struct {
 	// Creation timestamp.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	// Entity tag for optimistic concurrency control.
-	Etag          string `protobuf:"bytes,14,opt,name=etag,proto3" json:"etag,omitempty"`
+	Etag string `protobuf:"bytes,14,opt,name=etag,proto3" json:"etag,omitempty"`
+	// Resource name of the reservation this transaction belongs to, if any.
+	// Used to track which transactions add up for which reservation; optional.
+	// Format: organizations/{organization}/reservations/{reservation}
+	Reservation   string `protobuf:"bytes,15,opt,name=reservation,proto3" json:"reservation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -179,6 +183,13 @@ func (x *Transaction) GetCreateTime() *timestamppb.Timestamp {
 func (x *Transaction) GetEtag() string {
 	if x != nil {
 		return x.Etag
+	}
+	return ""
+}
+
+func (x *Transaction) GetReservation() string {
+	if x != nil {
+		return x.Reservation
 	}
 	return ""
 }
@@ -547,7 +558,7 @@ var File_pixlcrashr_vsfv_v1_transaction_proto protoreflect.FileDescriptor
 
 const file_pixlcrashr_vsfv_v1_transaction_proto_rawDesc = "" +
 	"\n" +
-	"$pixlcrashr/vsfv/v1/transaction.proto\x12\x12pixlcrashr.vsfv.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a pixlcrashr/vsfv/v1/decimal.proto\x1a'pixlcrashr/vsfv/v1/ledger_account.proto\"\xae\x06\n" +
+	"$pixlcrashr/vsfv/v1/transaction.proto\x12\x12pixlcrashr.vsfv.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a pixlcrashr/vsfv/v1/decimal.proto\x1a'pixlcrashr/vsfv/v1/ledger_account.proto\"\xf9\x06\n" +
 	"\vTransaction\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12\x1d\n" +
 	"\x03uid\x18\x02 \x01(\tB\v\xe0A\x03\xe2\x8c\xcf\xd7\b\x02\b\x01R\x03uid\x12]\n" +
@@ -567,7 +578,9 @@ const file_pixlcrashr_vsfv_v1_transaction_proto_rawDesc = "" +
 	"updateTime\x12@\n" +
 	"\vcreate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
 	"createTime\x12\x17\n" +
-	"\x04etag\x18\x0e \x01(\tB\x03\xe0A\x03R\x04etag:]\xeaAZ\n" +
+	"\x04etag\x18\x0e \x01(\tB\x03\xe0A\x03R\x04etag\x12I\n" +
+	"\vreservation\x18\x0f \x01(\tB'\xe0A\x01\xfaA!\n" +
+	"\x1fvsfv.pixlcrashr.dev/ReservationR\vreservation:]\xeaAZ\n" +
 	"\x1fvsfv.pixlcrashr.dev/Transaction\x127organizations/{organization}/transactions/{transaction}\"T\n" +
 	"\x15GetTransactionRequest\x12;\n" +
 	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +

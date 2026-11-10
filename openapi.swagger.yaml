@@ -71,6 +71,8 @@ tags:
       Note: report file download is handled exclusively by the Huma HTTP API.
   - name: ReportTemplateService
     description: ReportTemplateService manages Handlebars templates used for report generation.
+  - name: ReservationService
+    description: ReservationService manages reservations of budget revision account amounts.
   - name: SubmissionCommentService
     description: SubmissionCommentService manages the comments of a submission.
   - name: SubmissionItemService
@@ -787,6 +789,13 @@ paths:
               value:
                 $ref: '#/definitions/v1Decimal'
                 description: The assigned value amount.
+              reservation:
+                type: string
+                title: |-
+                  Resource name of the reservation this assignment is covered by, if any.
+                  When set, the reservation must belong to the same account as the
+                  assignment. Empty means the assignment has no reservation.
+                  Format: organizations/{organization}/budgets/{budget}/revisions/{revision}/reservations/{reservation}
               update_time:
                 type: string
                 format: date-time
@@ -1480,14 +1489,13 @@ paths:
         - LedgerAccountService
     delete:
       summary: |-
-        Removes an item from the submission. Only allowed while the submission is
-        in DRAFT, PENDING or FURTHER_INFO_REQUIRED state, and only by the
-        submitter or the treasury.
+        Deletes a reservation. Transaction assignments referencing the
+        reservation keep their values; the reference is cleared.
         Authorization:
-          Scope: submissions:write
-          Permission: submissions:delete or submissions:update_own
+          Scope: reservations:write
+          Permission: reservations:delete
           Domain: organization-scoped
-      operationId: SubmissionItemService_DeleteSubmissionItem
+      operationId: ReservationService_DeleteReservation
       responses:
         "200":
           description: A successful response.
@@ -1501,14 +1509,14 @@ paths:
       parameters:
         - name: name_13
           description: |-
-            The resource name of the item.
-            Format: organizations/{organization}/submissions/{submission}/items/{item}
+            The resource name of the reservation.
+            Format: organizations/{organization}/reservations/{reservation}
           in: path
           required: true
           type: string
-          pattern: organizations/[^/]+/submissions/[^/]+/items/[^/]+
+          pattern: organizations/[^/]+/reservations/[^/]+
       tags:
-        - SubmissionItemService
+        - ReservationService
   /v1/{name_14}:
     get:
       summary: |-
@@ -1540,12 +1548,14 @@ paths:
         - LedgerYearService
     delete:
       summary: |-
-        Permanently deletes a transaction.
+        Removes an item from the submission. Only allowed while the submission is
+        in DRAFT, PENDING or FURTHER_INFO_REQUIRED state, and only by the
+        submitter or the treasury.
         Authorization:
-          Scope: transactions:write
-          Permission: transactions:delete
+          Scope: submissions:write
+          Permission: submissions:delete or submissions:update_own
           Domain: organization-scoped
-      operationId: TransactionService_DeleteTransaction
+      operationId: SubmissionItemService_DeleteSubmissionItem
       responses:
         "200":
           description: A successful response.
@@ -1559,14 +1569,14 @@ paths:
       parameters:
         - name: name_14
           description: |-
-            The resource name of the transaction.
-            Format: organizations/{organization}/transactions/{transaction}
+            The resource name of the item.
+            Format: organizations/{organization}/submissions/{submission}/items/{item}
           in: path
           required: true
           type: string
-          pattern: organizations/[^/]+/transactions/[^/]+
+          pattern: organizations/[^/]+/submissions/[^/]+/items/[^/]+
       tags:
-        - TransactionService
+        - SubmissionItemService
   /v1/{name_15}:
     get:
       summary: |-
@@ -1598,12 +1608,12 @@ paths:
         - SubmissionService
     delete:
       summary: |-
-        Deletes a transaction assignment.
+        Permanently deletes a transaction.
         Authorization:
-          Scope: transactions:delete
+          Scope: transactions:write
           Permission: transactions:delete
           Domain: organization-scoped
-      operationId: TransactionAssignmentService_DeleteTransactionAssignment
+      operationId: TransactionService_DeleteTransaction
       responses:
         "200":
           description: A successful response.
@@ -1617,14 +1627,14 @@ paths:
       parameters:
         - name: name_15
           description: |-
-            The resource name of the transaction assignment.
-            Format: organizations/{organization}/transactions/{transaction}/assignments/{assignment}
+            The resource name of the transaction.
+            Format: organizations/{organization}/transactions/{transaction}
           in: path
           required: true
           type: string
-          pattern: organizations/[^/]+/transactions/[^/]+/assignments/[^/]+
+          pattern: organizations/[^/]+/transactions/[^/]+
       tags:
-        - TransactionAssignmentService
+        - TransactionService
   /v1/{name_16}:
     get:
       summary: |-
@@ -1654,6 +1664,35 @@ paths:
           pattern: organizations/[^/]+
       tags:
         - OrganizationService
+    delete:
+      summary: |-
+        Deletes a transaction assignment.
+        Authorization:
+          Scope: transactions:delete
+          Permission: transactions:delete
+          Domain: organization-scoped
+      operationId: TransactionAssignmentService_DeleteTransactionAssignment
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            type: object
+            properties: {}
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      parameters:
+        - name: name_16
+          description: |-
+            The resource name of the transaction assignment.
+            Format: organizations/{organization}/transactions/{transaction}/assignments/{assignment}
+          in: path
+          required: true
+          type: string
+          pattern: organizations/[^/]+/transactions/[^/]+/assignments/[^/]+
+      tags:
+        - TransactionAssignmentService
   /v1/{name_17}:
     get:
       summary: |-
@@ -1715,17 +1754,17 @@ paths:
   /v1/{name_19}:
     get:
       summary: |-
-        Gets a single item by resource name.
+        Gets a single reservation by resource name.
         Authorization:
-          Scope: submissions:read
-          Permission: submissions:read or submissions:read_own
+          Scope: reservations:read
+          Permission: reservations:read
           Domain: organization-scoped
-      operationId: SubmissionItemService_GetSubmissionItem
+      operationId: ReservationService_GetReservation
       responses:
         "200":
           description: A successful response.
           schema:
-            $ref: '#/definitions/v1SubmissionItem'
+            $ref: '#/definitions/v1Reservation'
         default:
           description: An unexpected error response.
           schema:
@@ -1733,14 +1772,14 @@ paths:
       parameters:
         - name: name_19
           description: |-
-            The resource name of the item.
-            Format: organizations/{organization}/submissions/{submission}/items/{item}
+            The resource name of the reservation.
+            Format: organizations/{organization}/reservations/{reservation}
           in: path
           required: true
           type: string
-          pattern: organizations/[^/]+/submissions/[^/]+/items/[^/]+
+          pattern: organizations/[^/]+/reservations/[^/]+
       tags:
-        - SubmissionItemService
+        - ReservationService
   /v1/{name_1}:
     get:
       summary: |-
@@ -1836,6 +1875,35 @@ paths:
   /v1/{name_20}:
     get:
       summary: |-
+        Gets a single item by resource name.
+        Authorization:
+          Scope: submissions:read
+          Permission: submissions:read or submissions:read_own
+          Domain: organization-scoped
+      operationId: SubmissionItemService_GetSubmissionItem
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1SubmissionItem'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      parameters:
+        - name: name_20
+          description: |-
+            The resource name of the item.
+            Format: organizations/{organization}/submissions/{submission}/items/{item}
+          in: path
+          required: true
+          type: string
+          pattern: organizations/[^/]+/submissions/[^/]+/items/[^/]+
+      tags:
+        - SubmissionItemService
+  /v1/{name_21}:
+    get:
+      summary: |-
         Gets a single transaction by resource name.
         Authorization:
           Scope: transactions:read
@@ -1852,7 +1920,7 @@ paths:
           schema:
             $ref: '#/definitions/rpcStatus'
       parameters:
-        - name: name_20
+        - name: name_21
           description: |-
             The resource name of the transaction.
             Format: organizations/{organization}/transactions/{transaction}
@@ -1862,7 +1930,7 @@ paths:
           pattern: organizations/[^/]+/transactions/[^/]+
       tags:
         - TransactionService
-  /v1/{name_21}:
+  /v1/{name_22}:
     get:
       summary: |-
         Gets a single transaction assignment by resource name.
@@ -1881,7 +1949,7 @@ paths:
           schema:
             $ref: '#/definitions/rpcStatus'
       parameters:
-        - name: name_21
+        - name: name_22
           description: |-
             The resource name of the transaction assignment.
             Format: organizations/{organization}/transactions/{transaction}/assignments/{assignment}
@@ -1891,7 +1959,7 @@ paths:
           pattern: organizations/[^/]+/transactions/[^/]+/assignments/[^/]+
       tags:
         - TransactionAssignmentService
-  /v1/{name_22}:
+  /v1/{name_23}:
     get:
       summary: |-
         Gets a single user by resource name.
@@ -1910,7 +1978,7 @@ paths:
           schema:
             $ref: '#/definitions/rpcStatus'
       parameters:
-        - name: name_22
+        - name: name_23
           description: |-
             The resource name of the user.
             Format: users/{user}
@@ -1920,7 +1988,7 @@ paths:
           pattern: users/[^/]+
       tags:
         - UserService
-  /v1/{name_23}:
+  /v1/{name_24}:
     get:
       summary: |-
         Gets a single identity record.
@@ -1939,7 +2007,7 @@ paths:
           schema:
             $ref: '#/definitions/rpcStatus'
       parameters:
-        - name: name_23
+        - name: name_24
           description: |-
             The resource name of the identity.
             Format: users/{user}/identities/{identity}
@@ -1949,7 +2017,7 @@ paths:
           pattern: users/[^/]+/identities/[^/]+
       tags:
         - UserIdentityService
-  /v1/{name_24}:
+  /v1/{name_25}:
     get:
       summary: |-
         Gets the settings for a user.
@@ -1968,7 +2036,7 @@ paths:
           schema:
             $ref: '#/definitions/rpcStatus'
       parameters:
-        - name: name_24
+        - name: name_25
           description: |-
             The resource name of the user settings.
             Format: users/{user}/settings
@@ -3172,7 +3240,7 @@ paths:
         - name: filter
           description: |-
             Filter expression conforming to AIP-160.
-            Supported fields: account.
+            Supported fields: account, reservation.
             Example: "account=\"organizations/{organization}/accounts/{account}\"".
           in: query
           required: false
@@ -4818,6 +4886,99 @@ paths:
           type: string
       tags:
         - ReportService
+  /v1/{parent}/reservations:
+    get:
+      summary: |-
+        Lists all reservations of the organization.
+        Authorization:
+          Scope: reservations:read
+          Permission: reservations:read
+          Domain: organization-scoped
+      operationId: ReservationService_ListReservations
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1ListReservationsResponse'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      parameters:
+        - name: parent
+          description: |-
+            The parent organization resource name.
+            Format: organizations/{organization}
+          in: path
+          required: true
+          type: string
+          pattern: organizations/[^/]+
+        - name: page_size
+          description: |-
+            Maximum number of reservations to return. The service may return fewer.
+            If unspecified, at most 20 are returned. Maximum value is 100.
+          in: query
+          required: false
+          type: integer
+          format: int32
+        - name: page_token
+          description: A page token from a previous ListReservations call.
+          in: query
+          required: false
+          type: string
+        - name: filter
+          description: |-
+            Filter expression conforming to AIP-160.
+            Supported fields: account, revision.
+            Example: account="organizations/{organization}/accounts/{account}".
+          in: query
+          required: false
+          type: string
+        - name: order_by
+          description: Order by expression (e.g. "value desc", "create_time").
+          in: query
+          required: false
+          type: string
+      tags:
+        - ReservationService
+    post:
+      summary: |-
+        Creates a new reservation. The "YYYY-XX" resource name is assigned by the
+        server: YYYY is the year of creation, XX is a per-organization,
+        per-year counter that guarantees unique names.
+        Authorization:
+          Scope: reservations:write
+          Permission: reservations:create
+          Domain: organization-scoped
+      operationId: ReservationService_CreateReservation
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1Reservation'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      parameters:
+        - name: parent
+          description: |-
+            The parent organization resource name.
+            Format: organizations/{organization}
+          in: path
+          required: true
+          type: string
+          pattern: organizations/[^/]+
+        - name: reservation
+          description: |-
+            The reservation to create. The server assigns the "YYYY-XX" name; user
+            supplied IDs are not accepted.
+          in: body
+          required: true
+          schema:
+            $ref: '#/definitions/v1Reservation'
+      tags:
+        - ReservationService
   /v1/{parent}/revisions:
     get:
       summary: |-
@@ -5276,6 +5437,110 @@ paths:
               - template
       tags:
         - ReportTemplateService
+  /v1/{reservation.name}:
+    patch:
+      summary: |-
+        Updates an existing reservation. The account and budget revision are
+        immutable.
+        Authorization:
+          Scope: reservations:write
+          Permission: reservations:update
+          Domain: organization-scoped
+      operationId: ReservationService_UpdateReservation
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1Reservation'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      parameters:
+        - name: reservation.name
+          description: |-
+            The resource name of the reservation.
+            Format: organizations/{organization}/reservations/{reservation}
+          in: path
+          required: true
+          type: string
+          pattern: organizations/[^/]+/reservations/[^/]+
+        - name: reservation
+          description: The reservation to update.
+          in: body
+          required: true
+          schema:
+            type: object
+            properties:
+              uid:
+                type: string
+                description: The UUID of the reservation.
+                readOnly: true
+              budget_revision:
+                type: string
+                title: |-
+                  The resource name of the budget revision this reservation belongs to.
+                  Immutable after creation.
+                  Format: organizations/{organization}/budgets/{budget}/revisions/{revision}
+              account:
+                type: string
+                title: |-
+                  Resource name of the account this reservation belongs to. Immutable after
+                  creation.
+                  Format: organizations/{organization}/accounts/{account}
+              display_name:
+                type: string
+                description: Human-readable name for this reservation.
+              display_description:
+                type: string
+                description: Optional free-text description for this reservation.
+              value:
+                $ref: '#/definitions/v1Decimal'
+                description: The reserved amount.
+              decay_time:
+                type: string
+                format: date-time
+                description: |-
+                  Point in time after which the reservation counts as decayed. When unset,
+                  the reservation never decays.
+              is_decayed:
+                type: boolean
+                description: |-
+                  Whether the reservation is decayed, i.e. decay_time is set and lies in
+                  the past at read time. Computed by the server; never persisted.
+                readOnly: true
+              owners:
+                type: array
+                items:
+                  type: string
+                description: |-
+                  Arbitrary free-text owner labels the reservation belongs to (for internal
+                  bookkeeping).
+              approval:
+                $ref: '#/definitions/v1ReservationApproval'
+                description: Approval information for this reservation. Unset while unapproved.
+              update_time:
+                type: string
+                format: date-time
+                description: Last modification timestamp.
+                readOnly: true
+              create_time:
+                type: string
+                format: date-time
+                description: Creation timestamp.
+                readOnly: true
+              etag:
+                type: string
+                description: Entity tag for optimistic concurrency control.
+                readOnly: true
+            title: The reservation to update.
+            required:
+              - budget_revision
+              - account
+              - display_name
+              - value
+      tags:
+        - ReservationService
   /v1/{revision.name}:
     patch:
       summary: |-
@@ -5600,6 +5865,12 @@ paths:
                 type: string
                 description: Entity tag for optimistic concurrency control.
                 readOnly: true
+              reservation:
+                type: string
+                title: |-
+                  Resource name of the reservation this transaction belongs to, if any.
+                  Used to track which transactions add up for which reservation; optional.
+                  Format: organizations/{organization}/reservations/{reservation}
             title: The transaction to update.
             required:
               - credit_ledger_account
@@ -7046,6 +7317,22 @@ definitions:
         type: string
         format: int64
         description: Total number of reports matching the filter (may be an estimate).
+  v1ListReservationsResponse:
+    type: object
+    properties:
+      reservations:
+        type: array
+        items:
+          type: object
+          $ref: '#/definitions/v1Reservation'
+        description: The reservations returned.
+      next_page_token:
+        type: string
+        description: A token to retrieve the next page of results.
+      total_size:
+        type: string
+        format: int64
+        description: Total number of reservations matching the filter.
   v1ListSubmissionCommentsResponse:
     type: object
     properties:
@@ -7396,6 +7683,106 @@ definitions:
     required:
       - display_name
       - template
+  v1Reservation:
+    type: object
+    properties:
+      name:
+        type: string
+        title: |-
+          The resource name of the reservation.
+          Format: organizations/{organization}/reservations/{reservation}
+        readOnly: true
+      uid:
+        type: string
+        description: The UUID of the reservation.
+        readOnly: true
+      budget_revision:
+        type: string
+        title: |-
+          The resource name of the budget revision this reservation belongs to.
+          Immutable after creation.
+          Format: organizations/{organization}/budgets/{budget}/revisions/{revision}
+      account:
+        type: string
+        title: |-
+          Resource name of the account this reservation belongs to. Immutable after
+          creation.
+          Format: organizations/{organization}/accounts/{account}
+      display_name:
+        type: string
+        description: Human-readable name for this reservation.
+      display_description:
+        type: string
+        description: Optional free-text description for this reservation.
+      value:
+        $ref: '#/definitions/v1Decimal'
+        description: The reserved amount.
+      decay_time:
+        type: string
+        format: date-time
+        description: |-
+          Point in time after which the reservation counts as decayed. When unset,
+          the reservation never decays.
+      is_decayed:
+        type: boolean
+        description: |-
+          Whether the reservation is decayed, i.e. decay_time is set and lies in
+          the past at read time. Computed by the server; never persisted.
+        readOnly: true
+      owners:
+        type: array
+        items:
+          type: string
+        description: |-
+          Arbitrary free-text owner labels the reservation belongs to (for internal
+          bookkeeping).
+      approval:
+        $ref: '#/definitions/v1ReservationApproval'
+        description: Approval information for this reservation. Unset while unapproved.
+      update_time:
+        type: string
+        format: date-time
+        description: Last modification timestamp.
+        readOnly: true
+      create_time:
+        type: string
+        format: date-time
+        description: Creation timestamp.
+        readOnly: true
+      etag:
+        type: string
+        description: Entity tag for optimistic concurrency control.
+        readOnly: true
+    description: |-
+      Reservation reserves an amount of a budget revision's account for internal
+      purposes (e.g. planned expenses that have been approved but not yet spent).
+      A reservation is informational: it does not constrain any budget value.
+      A reservation becomes decayed once its decay_time is in the past; decay is
+      computed at read time and never persisted.
+
+      Reservations are named "YYYY-XX" within their organization, where YYYY is
+      the year of creation and XX is a per-organization, per-year counter
+      assigned by the server.
+    required:
+      - budget_revision
+      - account
+      - display_name
+      - value
+  v1ReservationApproval:
+    type: object
+    properties:
+      date:
+        $ref: '#/definitions/typeDate'
+        description: The date the reservation was approved.
+      by:
+        type: string
+        description: Who approved the reservation (free text).
+      where:
+        type: string
+        description: Where the reservation was approved, e.g. a meeting (free text).
+    description: |-
+      ReservationApproval records when, by whom and where a reservation was
+      approved. All fields are free-form informational values.
   v1Submission:
     type: object
     properties:
@@ -7734,6 +8121,12 @@ definitions:
         type: string
         description: Entity tag for optimistic concurrency control.
         readOnly: true
+      reservation:
+        type: string
+        title: |-
+          Resource name of the reservation this transaction belongs to, if any.
+          Used to track which transactions add up for which reservation; optional.
+          Format: organizations/{organization}/reservations/{reservation}
     description: Transaction represents a financial transaction between two transaction accounts.
     required:
       - credit_ledger_account
@@ -7767,6 +8160,13 @@ definitions:
       value:
         $ref: '#/definitions/v1Decimal'
         description: The assigned value amount.
+      reservation:
+        type: string
+        title: |-
+          Resource name of the reservation this assignment is covered by, if any.
+          When set, the reservation must belong to the same account as the
+          assignment. Empty means the assignment has no reservation.
+          Format: organizations/{organization}/budgets/{budget}/revisions/{revision}/reservations/{reservation}
       update_time:
         type: string
         format: date-time

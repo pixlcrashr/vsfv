@@ -132,6 +132,21 @@ func newLedgerAccount(db *gorm.DB, opts ...gen.DOOption) ledgerAccount {
 						Account struct {
 							field.RelationField
 						}
+						Reservation struct {
+							field.RelationField
+							Organization struct {
+								field.RelationField
+							}
+							Budget struct {
+								field.RelationField
+							}
+							BudgetRevision struct {
+								field.RelationField
+							}
+							Account struct {
+								field.RelationField
+							}
+						}
 					}
 				}
 			}
@@ -321,6 +336,21 @@ func newLedgerAccount(db *gorm.DB, opts ...gen.DOOption) ledgerAccount {
 						Account struct {
 							field.RelationField
 						}
+						Reservation struct {
+							field.RelationField
+							Organization struct {
+								field.RelationField
+							}
+							Budget struct {
+								field.RelationField
+							}
+							BudgetRevision struct {
+								field.RelationField
+							}
+							Account struct {
+								field.RelationField
+							}
+						}
 					}
 				}
 			}{
@@ -420,6 +450,21 @@ func newLedgerAccount(db *gorm.DB, opts ...gen.DOOption) ledgerAccount {
 						}
 						Account struct {
 							field.RelationField
+						}
+						Reservation struct {
+							field.RelationField
+							Organization struct {
+								field.RelationField
+							}
+							Budget struct {
+								field.RelationField
+							}
+							BudgetRevision struct {
+								field.RelationField
+							}
+							Account struct {
+								field.RelationField
+							}
 						}
 					}
 				}{
@@ -614,6 +659,21 @@ func newLedgerAccount(db *gorm.DB, opts ...gen.DOOption) ledgerAccount {
 						Account struct {
 							field.RelationField
 						}
+						Reservation struct {
+							field.RelationField
+							Organization struct {
+								field.RelationField
+							}
+							Budget struct {
+								field.RelationField
+							}
+							BudgetRevision struct {
+								field.RelationField
+							}
+							Account struct {
+								field.RelationField
+							}
+						}
 					}{
 						RelationField: field.NewRelation("CreditTransactions.Organization.AccountGroupAssignments.Account.TransactionAssignments", "model.TransactionAssignment"),
 						Organization: struct {
@@ -630,6 +690,43 @@ func newLedgerAccount(db *gorm.DB, opts ...gen.DOOption) ledgerAccount {
 							field.RelationField
 						}{
 							RelationField: field.NewRelation("CreditTransactions.Organization.AccountGroupAssignments.Account.TransactionAssignments.Account", "model.Account"),
+						},
+						Reservation: struct {
+							field.RelationField
+							Organization struct {
+								field.RelationField
+							}
+							Budget struct {
+								field.RelationField
+							}
+							BudgetRevision struct {
+								field.RelationField
+							}
+							Account struct {
+								field.RelationField
+							}
+						}{
+							RelationField: field.NewRelation("CreditTransactions.Organization.AccountGroupAssignments.Account.TransactionAssignments.Reservation", "model.Reservation"),
+							Organization: struct {
+								field.RelationField
+							}{
+								RelationField: field.NewRelation("CreditTransactions.Organization.AccountGroupAssignments.Account.TransactionAssignments.Reservation.Organization", "model.Organization"),
+							},
+							Budget: struct {
+								field.RelationField
+							}{
+								RelationField: field.NewRelation("CreditTransactions.Organization.AccountGroupAssignments.Account.TransactionAssignments.Reservation.Budget", "model.Budget"),
+							},
+							BudgetRevision: struct {
+								field.RelationField
+							}{
+								RelationField: field.NewRelation("CreditTransactions.Organization.AccountGroupAssignments.Account.TransactionAssignments.Reservation.BudgetRevision", "model.BudgetRevision"),
+							},
+							Account: struct {
+								field.RelationField
+							}{
+								RelationField: field.NewRelation("CreditTransactions.Organization.AccountGroupAssignments.Account.TransactionAssignments.Reservation.Account", "model.Account"),
+							},
 						},
 					},
 				},
@@ -862,6 +959,11 @@ func newLedgerAccount(db *gorm.DB, opts ...gen.DOOption) ledgerAccount {
 		}{
 			RelationField: field.NewRelation("CreditTransactions.DebitLedgerAccount", "model.LedgerAccount"),
 		},
+		Reservation: struct {
+			field.RelationField
+		}{
+			RelationField: field.NewRelation("CreditTransactions.Reservation", "model.Reservation"),
+		},
 		TransactionAssignments: struct {
 			field.RelationField
 		}{
@@ -1086,6 +1188,21 @@ type ledgerAccountHasManyCreditTransactions struct {
 					Account struct {
 						field.RelationField
 					}
+					Reservation struct {
+						field.RelationField
+						Organization struct {
+							field.RelationField
+						}
+						Budget struct {
+							field.RelationField
+						}
+						BudgetRevision struct {
+							field.RelationField
+						}
+						Account struct {
+							field.RelationField
+						}
+					}
 				}
 			}
 		}
@@ -1181,6 +1298,9 @@ type ledgerAccountHasManyCreditTransactions struct {
 		field.RelationField
 	}
 	DebitLedgerAccount struct {
+		field.RelationField
+	}
+	Reservation struct {
 		field.RelationField
 	}
 	TransactionAssignments struct {

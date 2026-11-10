@@ -4,6 +4,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/amalfra/etag/v4"
 	"github.com/google/uuid"
 	"github.com/pixlcrashr/vsfv/pkg/db/model"
 	"github.com/pixlcrashr/vsfv/pkg/db/repository"
@@ -274,7 +275,10 @@ func LedgerYearToProto(orgRN gen.OrganizationResourceName, m *model.LedgerYear) 
 }
 
 // TransactionToProto maps a model.Transaction_ to its proto representation.
-func TransactionToProto(orgRN gen.OrganizationResourceName, m *model.Transaction_, creditLA *model.LedgerAccount, debitLA *model.LedgerAccount) *gen.Transaction {
+// TransactionToProto maps a model.Transaction_ to its proto representation.
+// reservationName is the full resource name of the reservation the transaction
+// belongs to, or the empty string when unset.
+func TransactionToProto(orgRN gen.OrganizationResourceName, m *model.Transaction_, creditLA *model.LedgerAccount, debitLA *model.LedgerAccount, reservationName string) *gen.Transaction {
 	p := &gen.Transaction{
 		Name:                orgRN.TransactionResourceName(m.ID.String()).String(),
 		Uid:                 m.ID.String(),
@@ -287,6 +291,7 @@ func TransactionToProto(orgRN gen.OrganizationResourceName, m *model.Transaction
 		DocumentDate:        ts(m.DocumentDate),
 		UpdateTime:          ts(m.UpdatedAt),
 		CreateTime:          ts(m.CreatedAt),
+		Reservation:         reservationName,
 	}
 	return p
 }
@@ -311,16 +316,53 @@ func LedgerAccountToProto(orgRN gen.OrganizationResourceName, m *model.LedgerAcc
 }
 
 // TransactionAssignmentToProto maps a model.TransactionAssignment to its proto representation.
-func TransactionAssignmentToProto(txRN gen.TransactionResourceName, m *model.TransactionAssignment, account *model.Account) *gen.TransactionAssignment {
+// reservationName is the full resource name of the reservation covering the
+// assignment, or the empty string when the assignment has none.
+func TransactionAssignmentToProto(txRN gen.TransactionResourceName, m *model.TransactionAssignment, account *model.Account, reservationName string) *gen.TransactionAssignment {
 	return &gen.TransactionAssignment{
 		Name:        txRN.TransactionAssignmentResourceName(m.ID.String()).String(),
 		Uid:         m.ID.String(),
 		Transaction: txRN.String(),
 		Account:     gen.AccountResourceName{Organization: txRN.Organization, Account: account.CustomID}.String(),
 		Value:       &gen.Decimal{Value: decimalStr(m.Value.String())},
+		Reservation: reservationName,
 		UpdateTime:  ts(m.UpdatedAt),
 		CreateTime:  ts(m.CreatedAt),
 	}
+}
+
+// ReservationToProto maps a model.Reservation to its proto representation.
+// is_decayed is computed at read time; the etag is derived from the resulting
+// message (AIP-154), never persisted.
+func ReservationToProto(orgRN gen.OrganizationResourceName, revRN gen.BudgetRevisionResourceName, m *model.Reservation, account *model.Account) *gen.Reservation {
+	p := &gen.Reservation{
+		Name:               orgRN.ReservationResourceName(m.CustomID).String(),
+		Uid:                m.ID.String(),
+		BudgetRevision:     revRN.String(),
+		Account:            gen.AccountResourceName{Organization: orgRN.Organization, Account: account.CustomID}.String(),
+		DisplayName:        m.DisplayName,
+		DisplayDescription: m.DisplayDescription,
+		Value:              &gen.Decimal{Value: decimalStr(m.Value.String())},
+		Owners:             m.Owners,
+		UpdateTime:         ts(m.UpdatedAt),
+		CreateTime:         ts(m.CreatedAt),
+	}
+	if m.DecayTime.Valid {
+		p.DecayTime = ts(m.DecayTime.Time)
+		p.IsDecayed = !m.DecayTime.Time.After(time.Now())
+	}
+	if m.ApprovedAt.Valid || m.ApprovedBy != "" || m.ApprovedWhere != "" {
+		approval := &gen.ReservationApproval{
+			By:    m.ApprovedBy,
+			Where: m.ApprovedWhere,
+		}
+		if m.ApprovedAt.Valid {
+			approval.Date = dateProto(m.ApprovedAt.Time)
+		}
+		p.Approval = approval
+	}
+	p.Etag = etag.Generate(p.String(), false)
+	return p
 }
 
 // ReportTemplateToProto maps a model.ReportTemplate to its proto representation.

@@ -463,6 +463,7 @@ type CreateTransactionParams struct {
 	Reference             string
 	BookedAt              time.Time
 	DocumentDate          time.Time
+	ReservationID         uuid.NullUUID
 }
 
 // Create inserts a new transaction.
@@ -496,6 +497,7 @@ func (r *TransactionRepository) Create(ctx context.Context, params CreateTransac
 		BookedAt:              params.BookedAt,
 		DocumentDate:          params.DocumentDate,
 		JournalKey:            journalKey,
+		ReservationID:         params.ReservationID,
 	}
 	if err := r.q.Transaction_.WithContext(ctx).Create(m); err != nil {
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
@@ -519,6 +521,7 @@ type UpdateTransactionParams struct {
 	Reference             optional.Optional[string]
 	BookedAt              optional.Optional[time.Time]
 	DocumentDate          optional.Optional[time.Time]
+	ReservationID         optional.Optional[uuid.NullUUID]
 }
 
 // Update updates fields of an existing transaction matched by its primary key.
@@ -554,6 +557,10 @@ func (r *TransactionRepository) Update(ctx context.Context, id uuid.UUID, params
 
 	if params.DocumentDate.IsSet {
 		cols = append(cols, r.q.Transaction_.DocumentDate.Value(params.DocumentDate.Value))
+	}
+
+	if params.ReservationID.IsSet {
+		cols = append(cols, r.q.Transaction_.ReservationID.Value(params.ReservationID.Value))
 	}
 
 	if len(cols) == 0 {

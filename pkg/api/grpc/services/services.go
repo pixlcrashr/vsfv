@@ -22,6 +22,7 @@ type Services struct {
 	LedgerAccount              gen.LedgerAccountServiceServer
 	Transaction                gen.TransactionServiceServer
 	TransactionAssignment      gen.TransactionAssignmentServiceServer
+	Reservation                gen.ReservationServiceServer
 	ReportTemplate             gen.ReportTemplateServiceServer
 	Report                     gen.ReportServiceServer
 	User                       gen.UserServiceServer
@@ -60,6 +61,7 @@ func New(db *gorm.DB, enforcer *authz.Enforcer, passwordLogin *auth.PasswordLogi
 		LedgerAccount:              newLedgerAccountServiceServer(db, enforcer),
 		Transaction:                newTransactionServiceServer(db, enforcer),
 		TransactionAssignment:      newTransactionAssignmentServiceServer(db, enforcer),
+		Reservation:                newReservationServiceServer(db, enforcer),
 		ReportTemplate:             newReportTemplateServiceServer(db, enforcer),
 		Report:                     newReportServiceServer(db, enforcer),
 		User:                       newUserServiceServer(db, enforcer),

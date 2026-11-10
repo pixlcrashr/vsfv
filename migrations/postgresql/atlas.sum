@@ -1,4 +1,4 @@
-h1:kwh5SHL1U3p+t/NuNKnF9Efm4d28EH5PtDFvJswIu1A=
+h1:ayw9aeS4nojs9YNesxmBwg4eF7zXg9TrLbBfVlu0dzU=
 20260608003436_initial.up.sql h1:4HFKA1ctWkWeGmIRkz4ShIh0G3Rwmm3B3smquXmxmdU=
 20260609124713_update-indicies.up.sql h1:TNDgsk/qMGNQlbNvqSxQ/zWIfzMrBEpNiXb7G2xG/AQ=
 20260611005718_fix-budget-revision-index.up.sql h1:KK4QfDl04+U6sXeQl2VpldjxwTJrMH7BTOP+OxcQhz8=
@@ -28,3 +28,5 @@ h1:kwh5SHL1U3p+t/NuNKnF9Efm4d28EH5PtDFvJswIu1A=
 20260924223925_remove-etags.up.sql h1:SuTXYjHRbWTSOT7+HruZzE9tM5Pgj3RQKSdzd8R7sT8=
 20260926235505_change-ledger-accounts.up.sql h1:D5cEpUJGk+mkYBwgPPTLRqW6XkyaktK2wpJibKXWFKI=
 20260928221058_add_budget_sort_order.up.sql h1:bjXF4Vm7RDXzlIX6unb9As+aekwMpshcXu6aAY4VGEA=
+20261028103050_add-reservations.up.sql h1:LbE6cKcYlBsZ6LQgqMuXK+9hx3+LuChk7DCtunyC/2c=
+20261101140946_add-reservation-id.up.sql h1:CQAgHDdfB1TQAvg+yUHLMb0OLTKN/Wq6aRxLla+3LSo=

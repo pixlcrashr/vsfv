@@ -77,6 +77,14 @@ message Transaction {
 
   // Entity tag for optimistic concurrency control.
   string etag = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Resource name of the reservation this transaction belongs to, if any.
+  // Used to track which transactions add up for which reservation; optional.
+  // Format: organizations/{organization}/reservations/{reservation}
+  string reservation = 15 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = {type: "vsfv.pixlcrashr.dev/Reservation"}
+  ];
 }
 
 message GetTransactionRequest {

@@ -98,6 +98,8 @@ var Models = []any{
 	&model.LedgerYear{},
 	&model.LedgerAccount{},
 	&model.Organization{},
+	&model.Reservation{},
+	&model.ReservationSequence{},
 	&model.Transaction_{},
 	&model.TransactionAssignment{},
 	&model.ReportTemplate{},

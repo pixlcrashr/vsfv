@@ -52,6 +52,8 @@ func transactionAssignmentColumnMapper(field string) (string, bool) {
 		return "account_id", true
 	case "transaction":
 		return "transaction_id", true
+	case "reservation":
+		return "reservation_id", true
 	default:
 		return "", false
 	}
@@ -131,6 +133,7 @@ type CreateTransactionAssignmentParams struct {
 	TransactionID  uuid.UUID
 	AccountID      uuid.UUID
 	Value          apd.Decimal
+	ReservationID  uuid.NullUUID
 }
 
 func (r *TransactionAssignmentRepository) Create(ctx context.Context, params CreateTransactionAssignmentParams) (*model.TransactionAssignment, error) {
@@ -156,6 +159,7 @@ func (r *TransactionAssignmentRepository) Create(ctx context.Context, params Cre
 		TransactionID:  params.TransactionID,
 		AccountID:      params.AccountID,
 		Value:          params.Value,
+		ReservationID:  params.ReservationID,
 	}
 	if err := r.q.TransactionAssignment.WithContext(ctx).Create(m); err != nil {
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
@@ -168,9 +172,10 @@ func (r *TransactionAssignmentRepository) Create(ctx context.Context, params Cre
 
 // UpdateTransactionAssignmentParams holds the fields that can be updated for a transaction assignment.
 type UpdateTransactionAssignmentParams struct {
-	AccountID optional.Optional[uuid.UUID]
-	Value     optional.Optional[apd.Decimal]
-	CustomID  optional.Optional[string]
+	AccountID     optional.Optional[uuid.UUID]
+	Value         optional.Optional[apd.Decimal]
+	CustomID      optional.Optional[string]
+	ReservationID optional.Optional[uuid.NullUUID]
 }
 
 // Update updates fields of an existing transaction assignment.
@@ -198,6 +203,10 @@ func (r *TransactionAssignmentRepository) Update(ctx context.Context, id uuid.UU
 
 	if params.Value.IsSet {
 		cols = append(cols, r.q.TransactionAssignment.Value.Value(params.Value.Value))
+	}
+
+	if params.ReservationID.IsSet {
+		cols = append(cols, r.q.TransactionAssignment.ReservationID.Value(params.ReservationID.Value))
 	}
 
 	if len(cols) == 0 {

@@ -90,6 +90,7 @@ func RegisterRoutes(app *fiber.App, svc *services.Services, authMiddleware func(
 	mustRegister(gen.RegisterLedgerAccountServiceHandlerServer(ctx, mux, svc.LedgerAccount))
 	mustRegister(gen.RegisterTransactionServiceHandlerServer(ctx, mux, svc.Transaction))
 	mustRegister(gen.RegisterTransactionAssignmentServiceHandlerServer(ctx, mux, svc.TransactionAssignment))
+	mustRegister(gen.RegisterReservationServiceHandlerServer(ctx, mux, svc.Reservation))
 	mustRegister(gen.RegisterReportTemplateServiceHandlerServer(ctx, mux, svc.ReportTemplate))
 	mustRegister(gen.RegisterReportServiceHandlerServer(ctx, mux, svc.Report))
 	mustRegister(gen.RegisterUserServiceHandlerServer(ctx, mux, svc.User))

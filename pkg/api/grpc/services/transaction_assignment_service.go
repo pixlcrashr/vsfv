@@ -37,7 +37,66 @@ var (
 	statusFailedDeleteTransactionAssignment  = status.New(codes.Internal, "failed to delete transaction assignment")
 	statusAccountIsContainer                 = status.New(codes.InvalidArgument, "account is a container account and cannot be assigned to")
 	statusNegativeAssignmentValue            = status.New(codes.InvalidArgument, "assignment value must not be negative")
+	statusInvalidReservationReference        = status.New(codes.InvalidArgument, errReservationAccountMismatch.Error())
 )
+
+// errReservationAccountMismatch marks a reservation reference whose account
+// differs from the transaction assignment's account.
+var errReservationAccountMismatch = errors.New("reservation does not belong to the assignment's account")
+
+// reservationRef holds a resolved reservation reference from a request.
+type reservationRef struct {
+	id uuid.NullUUID
+	// name is the canonical resource name of the reservation.
+	name string
+}
+
+// resolveReservationRef resolves a reservation resource name from a request
+// into the reservation ID and its canonical resource name. The reservation
+// must belong to the given organization and account UUID.
+func resolveReservationRef(ctx context.Context, tx *gorm.DB, orgCustomID string, orgID uuid.UUID, accountID uuid.UUID, reservationName string) (*reservationRef, error) {
+	var rn gen.ReservationResourceName
+	if err := rn.UnmarshalString(reservationName); err != nil {
+		return nil, err
+	}
+	if rn.Organization != orgCustomID {
+		return nil, gorm.ErrRecordNotFound
+	}
+	f := repository.NewFactory(tx, nil)
+	res, err := f.Reservation().GetByOrgAndSegment(ctx, orgID, rn.Reservation)
+	if err != nil {
+		return nil, err
+	}
+	if res.AccountID != accountID {
+		return nil, errReservationAccountMismatch
+	}
+	name := gen.ReservationResourceName{
+		Organization: orgCustomID,
+		Reservation:  res.CustomID,
+	}.String()
+	return &reservationRef{
+		id:   uuid.NullUUID{UUID: res.ID, Valid: true},
+		name: name,
+	}, nil
+}
+
+// reservationNameForAssignment resolves the canonical resource name of the
+// reservation referenced by m for mapper output; empty when unset or no
+// longer resolvable.
+func reservationNameForAssignment(ctx context.Context, tx *gorm.DB, orgCustomID string, m *model.TransactionAssignment) string {
+	if !m.ReservationID.Valid {
+		return ""
+	}
+	f := repository.NewFactory(tx, nil)
+	res, err := f.Reservation().GetByID(ctx, m.ReservationID.UUID)
+	if err != nil {
+		return ""
+	}
+	return gen.ReservationResourceName{
+		Organization: orgCustomID,
+		Reservation:  res.CustomID,
+	}.String()
+}
 
 type transactionAssignmentServiceServer struct {
 	gen.UnimplementedTransactionAssignmentServiceServer
@@ -84,7 +143,7 @@ func (s *transactionAssignmentServiceServer) GetTransactionAssignment(ctx contex
 			return nil, &ServerError{Err: err, Status: statusFailedGetTransactionAssignment}
 		}
 
-		return TransactionAssignmentToProto(n.TransactionResourceName(), m, a), nil
+		return TransactionAssignmentToProto(n.TransactionResourceName(), m, a, reservationNameForAssignment(ctx, tx, n.Organization, m)), nil
 	})
 }
 
@@ -145,6 +204,28 @@ func (s *transactionAssignmentServiceServer) ListTransactionAssignments(ctx cont
 		f := repository.NewFactory(tx, s.enforcer)
 		repo := f.TransactionAssignment()
 		accountRepo := f.Account()
+		reservationRepo := f.Reservation()
+
+		// Resolve "reservation" resource names in the filter to reservation
+		// UUIDs (inside the transaction, since it requires lookups).
+		c = cond.Transform(c, func(field string, value interface{}) (string, interface{}, bool) {
+			if field != "reservation" {
+				return field, value, true
+			}
+			resName, ok := value.(string)
+			if !ok {
+				return field, value, true
+			}
+			var rn gen.ReservationResourceName
+			if err := rn.UnmarshalString(resName); err != nil {
+				return field, value, false
+			}
+			res, err := reservationRepo.GetByOrgAndSegment(ctx, orgID, rn.Reservation)
+			if err != nil {
+				return field, value, false
+			}
+			return "reservation", res.ID.String(), true
+		})
 
 		// Batch-resolve account resource names -> UUID strings.
 		accountUUIDByResourceName := make(map[string]string)
@@ -255,14 +336,15 @@ func (s *transactionAssignmentServiceServer) ListTransactionAssignments(ctx cont
 			if !ok {
 				a = &model.Account{CustomID: m.AccountID.String()}
 			}
+			resName := reservationNameForAssignment(ctx, tx, pn.Organization, m)
 			if isWildcard {
 				txRN := gen.TransactionResourceName{
 					Organization: pn.Organization,
 					Transaction:  m.TransactionID.String(),
 				}
-				resp.Assignments = append(resp.Assignments, TransactionAssignmentToProto(txRN, m, a))
+				resp.Assignments = append(resp.Assignments, TransactionAssignmentToProto(txRN, m, a, resName))
 			} else {
-				resp.Assignments = append(resp.Assignments, TransactionAssignmentToProto(pn, m, a))
+				resp.Assignments = append(resp.Assignments, TransactionAssignmentToProto(pn, m, a, resName))
 			}
 		}
 
@@ -347,11 +429,29 @@ func (s *transactionAssignmentServiceServer) CreateTransactionAssignment(ctx con
 			return nil, &ServerError{Err: err, Status: statusAccountNotFound}
 		}
 
+		reservationID := uuid.NullUUID{}
+		reservationCanonicalName := ""
+		if req.Assignment.Reservation != "" {
+			ref, err := resolveReservationRef(ctx, tx, pn.Organization, o.ID, a.ID, req.Assignment.Reservation)
+			if err != nil {
+				if errors.Is(err, repository.ErrReservationNotFound) {
+					return nil, &ServerError{Err: err, Status: statusReservationNotFound}
+				}
+				if errors.Is(err, errReservationAccountMismatch) {
+					return nil, &ServerError{Err: err, Status: statusInvalidReservationReference}
+				}
+				return nil, &ServerError{Err: err, Status: statusInvalidReservationName}
+			}
+			reservationID = ref.id
+			reservationCanonicalName = ref.name
+		}
+
 		m, err := repo.Create(ctx, repository.CreateTransactionAssignmentParams{
 			OrganizationID: o.ID,
 			TransactionID:  transID,
 			AccountID:      a.ID,
 			Value:          decimalProtoToApd(req.Assignment.Value),
+			ReservationID:  reservationID,
 		})
 		if err != nil {
 			if errors.Is(err, repository.ErrTransactionAssignmentAlreadyExists) {
@@ -371,7 +471,7 @@ func (s *transactionAssignmentServiceServer) CreateTransactionAssignment(ctx con
 			return nil, &ServerError{Err: err, Status: statusFailedRecordAudit}
 		}
 
-		return TransactionAssignmentToProto(pn, m, a), nil
+		return TransactionAssignmentToProto(pn, m, a, reservationCanonicalName), nil
 	})
 }
 
@@ -470,6 +570,32 @@ func (s *transactionAssignmentServiceServer) UpdateTransactionAssignment(ctx con
 			updateParams.Value = optional.From(v)
 		}
 
+		if maskContains("reservation") {
+			orgID, err := uuid.Parse(n.Organization)
+			if err != nil {
+				return nil, &ServerError{Err: err, Status: statusInvalidTransactionAssignmentName}
+			}
+			if req.Assignment.Reservation == "" {
+				updateParams.ReservationID = optional.From(uuid.NullUUID{})
+			} else {
+				effectiveAccountID := m.AccountID
+				if updateParams.AccountID.IsSet {
+					effectiveAccountID = updateParams.AccountID.Value
+				}
+				ref, err := resolveReservationRef(ctx, tx, n.Organization, orgID, effectiveAccountID, req.Assignment.Reservation)
+				if err != nil {
+					if errors.Is(err, repository.ErrReservationNotFound) {
+						return nil, &ServerError{Err: err, Status: statusReservationNotFound}
+					}
+					if errors.Is(err, errReservationAccountMismatch) {
+						return nil, &ServerError{Err: err, Status: statusInvalidReservationReference}
+					}
+					return nil, &ServerError{Err: err, Status: statusInvalidReservationName}
+				}
+				updateParams.ReservationID = optional.From(ref.id)
+			}
+		}
+
 		if err := repo.Update(ctx, m.ID, updateParams); err != nil {
 			if errors.Is(err, repository.ErrTransactionAssignmentAlreadyExists) {
 				return nil, &ServerError{Err: err, Status: statusTransactionAssignmentAlreadyExists}
@@ -500,7 +626,7 @@ func (s *transactionAssignmentServiceServer) UpdateTransactionAssignment(ctx con
 			return nil, &ServerError{Err: err, Status: statusFailedRecordAudit}
 		}
 
-		return TransactionAssignmentToProto(n.TransactionResourceName(), m, a), nil
+		return TransactionAssignmentToProto(n.TransactionResourceName(), m, a, reservationNameForAssignment(ctx, tx, n.Organization, m)), nil
 	})
 }
 

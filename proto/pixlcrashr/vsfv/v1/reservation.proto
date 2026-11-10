@@ -1,0 +1,244 @@
+syntax = "proto3";
+
+package pixlcrashr.vsfv.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/field_info.proto";
+import "google/api/resource.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "google/type/date.proto";
+import "pixlcrashr/vsfv/v1/decimal.proto";
+
+option csharp_namespace = "Pixlcrashr.Vsfv.Sdk.V1";
+option go_package = "github.com/pixlcrashr/vsfv/pkg/grpc/gen";
+
+// Reservation reserves an amount of a budget revision's account for internal
+// purposes (e.g. planned expenses that have been approved but not yet spent).
+// A reservation is informational: it does not constrain any budget value.
+// A reservation becomes decayed once its decay_time is in the past; decay is
+// computed at read time and never persisted.
+//
+// Reservations are named "YYYY-XX" within their organization, where YYYY is
+// the year of creation and XX is a per-organization, per-year counter
+// assigned by the server.
+message Reservation {
+  option (google.api.resource) = {
+    type: "vsfv.pixlcrashr.dev/Reservation"
+    pattern: "organizations/{organization}/reservations/{reservation}"
+  };
+
+  // The resource name of the reservation.
+  // Format: organizations/{organization}/reservations/{reservation}
+  string name = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // The UUID of the reservation.
+  string uid = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.field_info) = {format: UUID4}
+  ];
+
+  // The resource name of the budget revision this reservation belongs to.
+  // Immutable after creation.
+  // Format: organizations/{organization}/budgets/{budget}/revisions/{revision}
+  string budget_revision = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "vsfv.pixlcrashr.dev/BudgetRevision"}
+  ];
+
+  // Resource name of the account this reservation belongs to. Immutable after
+  // creation.
+  // Format: organizations/{organization}/accounts/{account}
+  string account = 4 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "vsfv.pixlcrashr.dev/Account"}
+  ];
+
+  // Human-readable name for this reservation.
+  string display_name = 5 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional free-text description for this reservation.
+  string display_description = 6 [(google.api.field_behavior) = OPTIONAL];
+
+  // The reserved amount.
+  Decimal value = 7 [(google.api.field_behavior) = REQUIRED];
+
+  // Point in time after which the reservation counts as decayed. When unset,
+  // the reservation never decays.
+  google.protobuf.Timestamp decay_time = 8 [(google.api.field_behavior) = OPTIONAL];
+
+  // Whether the reservation is decayed, i.e. decay_time is set and lies in
+  // the past at read time. Computed by the server; never persisted.
+  bool is_decayed = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Arbitrary free-text owner labels the reservation belongs to (for internal
+  // bookkeeping).
+  repeated string owners = 10 [(google.api.field_behavior) = OPTIONAL];
+
+  // Approval information for this reservation. Unset while unapproved.
+  ReservationApproval approval = 11 [(google.api.field_behavior) = OPTIONAL];
+
+  // Last modification timestamp.
+  google.protobuf.Timestamp update_time = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Creation timestamp.
+  google.protobuf.Timestamp create_time = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Entity tag for optimistic concurrency control.
+  string etag = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// ReservationApproval records when, by whom and where a reservation was
+// approved. All fields are free-form informational values.
+message ReservationApproval {
+  // The date the reservation was approved.
+  google.type.Date date = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // Who approved the reservation (free text).
+  string by = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // Where the reservation was approved, e.g. a meeting (free text).
+  string where = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message GetReservationRequest {
+  // The resource name of the reservation.
+  // Format: organizations/{organization}/reservations/{reservation}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "vsfv.pixlcrashr.dev/Reservation"}
+  ];
+}
+
+message ListReservationsRequest {
+  // The parent organization resource name.
+  // Format: organizations/{organization}
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "vsfv.pixlcrashr.dev/Organization"}
+  ];
+
+  // Maximum number of reservations to return. The service may return fewer.
+  // If unspecified, at most 20 are returned. Maximum value is 100.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // A page token from a previous ListReservations call.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Filter expression conforming to AIP-160.
+  // Supported fields: account, revision.
+  // Example: account="organizations/{organization}/accounts/{account}".
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+
+  // Order by expression (e.g. "value desc", "create_time").
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message ListReservationsResponse {
+  // The reservations returned.
+  repeated Reservation reservations = 1;
+
+  // A token to retrieve the next page of results.
+  string next_page_token = 2;
+
+  // Total number of reservations matching the filter.
+  int64 total_size = 3;
+}
+
+message CreateReservationRequest {
+  // The parent organization resource name.
+  // Format: organizations/{organization}
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "vsfv.pixlcrashr.dev/Organization"}
+  ];
+
+  // The reservation to create. The server assigns the "YYYY-XX" name; user
+  // supplied IDs are not accepted.
+  Reservation reservation = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+message UpdateReservationRequest {
+  // The reservation to update.
+  Reservation reservation = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // The list of fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message DeleteReservationRequest {
+  // The resource name of the reservation.
+  // Format: organizations/{organization}/reservations/{reservation}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "vsfv.pixlcrashr.dev/Reservation"}
+  ];
+}
+
+// ReservationService manages reservations of budget revision account amounts.
+service ReservationService {
+  option (google.api.default_host) = "vsfv.pixlcrashr.dev";
+
+  // Gets a single reservation by resource name.
+  // Authorization:
+  //   Scope: reservations:read
+  //   Permission: reservations:read
+  //   Domain: organization-scoped
+  rpc GetReservation(GetReservationRequest) returns (Reservation) {
+    option (google.api.http) = {get: "/v1/{name=organizations/*/reservations/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists all reservations of the organization.
+  // Authorization:
+  //   Scope: reservations:read
+  //   Permission: reservations:read
+  //   Domain: organization-scoped
+  rpc ListReservations(ListReservationsRequest) returns (ListReservationsResponse) {
+    option (google.api.http) = {get: "/v1/{parent=organizations/*}/reservations"};
+    option (google.api.method_signature) = "parent";
+  }
+
+  // Creates a new reservation. The "YYYY-XX" resource name is assigned by the
+  // server: YYYY is the year of creation, XX is a per-organization,
+  // per-year counter that guarantees unique names.
+  // Authorization:
+  //   Scope: reservations:write
+  //   Permission: reservations:create
+  //   Domain: organization-scoped
+  rpc CreateReservation(CreateReservationRequest) returns (Reservation) {
+    option (google.api.http) = {
+      post: "/v1/{parent=organizations/*}/reservations"
+      body: "reservation"
+    };
+    option (google.api.method_signature) = "parent,reservation";
+  }
+
+  // Updates an existing reservation. The account and budget revision are
+  // immutable.
+  // Authorization:
+  //   Scope: reservations:write
+  //   Permission: reservations:update
+  //   Domain: organization-scoped
+  rpc UpdateReservation(UpdateReservationRequest) returns (Reservation) {
+    option (google.api.http) = {
+      patch: "/v1/{reservation.name=organizations/*/reservations/*}"
+      body: "reservation"
+    };
+    option (google.api.method_signature) = "reservation,update_mask";
+  }
+
+  // Deletes a reservation. Transaction assignments referencing the
+  // reservation keep their values; the reference is cleared.
+  // Authorization:
+  //   Scope: reservations:write
+  //   Permission: reservations:delete
+  //   Domain: organization-scoped
+  rpc DeleteReservation(DeleteReservationRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/v1/{name=organizations/*/reservations/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}

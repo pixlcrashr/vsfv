@@ -9,6 +9,7 @@ import (
 	"github.com/pixlcrashr/vsfv/pkg/api/grpc/services/pagetoken"
 	"github.com/pixlcrashr/vsfv/pkg/authz"
 	"github.com/pixlcrashr/vsfv/pkg/db"
+	"github.com/pixlcrashr/vsfv/pkg/db/model"
 	"github.com/pixlcrashr/vsfv/pkg/db/repository"
 	gen "github.com/pixlcrashr/vsfv/pkg/grpc/gen"
 	"github.com/pixlcrashr/vsfv/pkg/query/cond"
@@ -85,7 +86,7 @@ func (s *transactionServiceServer) GetTransaction(ctx context.Context, req *gen.
 			return nil, &ServerError{Err: err, Status: statusFailedGetTransaction}
 		}
 
-		return TransactionToProto(n.OrganizationResourceName(), m, creditLA, debitLA), nil
+		return TransactionToProto(n.OrganizationResourceName(), m, creditLA, debitLA, reservationNameForTransaction(ctx, tx, n.Organization, m)), nil
 	})
 }
 
@@ -150,27 +151,27 @@ func (s *transactionServiceServer) ListTransactions(ctx context.Context, req *ge
 			return field, value, true
 		})
 
-	pageSize := normalizePageSize(req.PageSize)
+		pageSize := normalizePageSize(req.PageSize)
 
-	orderBy, err := ordering.ParseOrderBy(req)
-	if err != nil {
-		return nil, &ServerError{Err: err, Status: statusInvalidOrderBy}
-	}
+		orderBy, err := ordering.ParseOrderBy(req)
+		if err != nil {
+			return nil, &ServerError{Err: err, Status: statusInvalidOrderBy}
+		}
 
-	orderExprs, _ := order.Resolve(orderBy, repository.TransactionOrderFieldMapper)
+		orderExprs, _ := order.Resolve(orderBy, repository.TransactionOrderFieldMapper)
 
-	offset, err := pagetoken.Decode(req.PageToken)
-	if err != nil {
-		return nil, &ServerError{Err: err, Status: statusInvalidPageToken}
-	}
+		offset, err := pagetoken.Decode(req.PageToken)
+		if err != nil {
+			return nil, &ServerError{Err: err, Status: statusInvalidPageToken}
+		}
 
-	params := repository.ListTransactionsParams{
-		PageSize:         pageSize,
-		Offset:           int(offset),
-		Cond:             c,
-		OrderBy:          orderExprs,
-		AssignmentStatus: assignmentStatus,
-	}
+		params := repository.ListTransactionsParams{
+			PageSize:         pageSize,
+			Offset:           int(offset),
+			Cond:             c,
+			OrderBy:          orderExprs,
+			AssignmentStatus: assignmentStatus,
+		}
 
 		ms, err := repo.List(ctx, params)
 		if err != nil {
@@ -194,7 +195,7 @@ func (s *transactionServiceServer) ListTransactions(ctx context.Context, req *ge
 				return nil, &ServerError{Err: err, Status: statusFailedListTransactions}
 			}
 
-			resp.Transactions = append(resp.Transactions, TransactionToProto(pn, m, creditLA, debitLA))
+			resp.Transactions = append(resp.Transactions, TransactionToProto(pn, m, creditLA, debitLA, reservationNameForTransaction(ctx, tx, pn.Organization, m)))
 		}
 
 		if len(ms) == pageSize {
@@ -203,6 +204,48 @@ func (s *transactionServiceServer) ListTransactions(ctx context.Context, req *ge
 
 		return resp, nil
 	})
+}
+
+// resolveTransactionReservation resolves a reservation resource name from a
+// transaction request into its ID. The reservation must belong to the given
+// organization; unlike assignment references, the reservation's account is
+// not checked (a transaction is only tracked against the reservation).
+func resolveTransactionReservation(ctx context.Context, tx *gorm.DB, orgCustomID string, orgID uuid.UUID, reservationName string) (uuid.NullUUID, string, error) {
+	var rn gen.ReservationResourceName
+	if err := rn.UnmarshalString(reservationName); err != nil {
+		return uuid.NullUUID{}, "", err
+	}
+	if rn.Organization != orgCustomID {
+		return uuid.NullUUID{}, "", gorm.ErrRecordNotFound
+	}
+	f := repository.NewFactory(tx, nil)
+	res, err := f.Reservation().GetByOrgAndSegment(ctx, orgID, rn.Reservation)
+	if err != nil {
+		return uuid.NullUUID{}, "", err
+	}
+	name := gen.ReservationResourceName{
+		Organization: orgCustomID,
+		Reservation:  res.CustomID,
+	}.String()
+	return uuid.NullUUID{UUID: res.ID, Valid: true}, name, nil
+}
+
+// reservationNameForTransaction resolves the canonical resource name of the
+// reservation referenced by m for mapper output; empty when unset or no
+// longer resolvable.
+func reservationNameForTransaction(ctx context.Context, tx *gorm.DB, orgCustomID string, m *model.Transaction_) string {
+	if !m.ReservationID.Valid {
+		return ""
+	}
+	f := repository.NewFactory(tx, nil)
+	res, err := f.Reservation().GetByID(ctx, m.ReservationID.UUID)
+	if err != nil {
+		return ""
+	}
+	return gen.ReservationResourceName{
+		Organization: orgCustomID,
+		Reservation:  res.CustomID,
+	}.String()
 }
 
 func (s *transactionServiceServer) CreateTransaction(ctx context.Context, req *gen.CreateTransactionRequest) (*gen.Transaction, error) {
@@ -266,6 +309,17 @@ func (s *transactionServiceServer) CreateTransaction(ctx context.Context, req *g
 		ledgerAccountRepo := f.LedgerAccount()
 		audits := newAuditWriter(tx)
 
+		if t.Reservation != "" {
+			id, _, err := resolveTransactionReservation(ctx, tx, n.Organization, orgID, t.Reservation)
+			if err != nil {
+				if errors.Is(err, repository.ErrReservationNotFound) {
+					return nil, &ServerError{Err: err, Status: statusReservationNotFound}
+				}
+				return nil, &ServerError{Err: err, Status: statusInvalidReservationName}
+			}
+			params.ReservationID = id
+		}
+
 		m, err := repo.Create(ctx, params)
 		if err != nil {
 			if errors.Is(err, repository.ErrTransactionAlreadyExists) {
@@ -295,7 +349,7 @@ func (s *transactionServiceServer) CreateTransaction(ctx context.Context, req *g
 			return nil, &ServerError{Err: err, Status: statusFailedRecordAudit}
 		}
 
-		return TransactionToProto(n, m, creditLA, debitLA), nil
+		return TransactionToProto(n, m, creditLA, debitLA, reservationNameForTransaction(ctx, tx, n.Organization, m)), nil
 	})
 }
 
@@ -358,6 +412,40 @@ func (s *transactionServiceServer) UpdateTransaction(ctx context.Context, req *g
 			updateParams.DocumentDate = optional.From(t.DocumentDate.AsTime())
 		}
 
+		// The reservation is only touched when the update names it: the
+		// gateway derives the update mask from the JSON body keys, so bodies
+		// without the field leave the stored reference alone.
+		mask := req.GetUpdateMask().GetPaths()
+		maskHas := func(path string) bool {
+			if len(mask) == 0 {
+				return true
+			}
+			for _, p := range mask {
+				if p == path {
+					return true
+				}
+			}
+			return false
+		}
+		if maskHas("reservation") {
+			orgID, err := uuid.Parse(n.Organization)
+			if err != nil {
+				return nil, &ServerError{Err: err, Status: statusInvalidTransactionName}
+			}
+			if t.Reservation == "" {
+				updateParams.ReservationID = optional.From(uuid.NullUUID{})
+			} else {
+				id, _, err := resolveTransactionReservation(ctx, tx, n.Organization, orgID, t.Reservation)
+				if err != nil {
+					if errors.Is(err, repository.ErrReservationNotFound) {
+						return nil, &ServerError{Err: err, Status: statusReservationNotFound}
+					}
+					return nil, &ServerError{Err: err, Status: statusInvalidReservationName}
+				}
+				updateParams.ReservationID = optional.From(id)
+			}
+		}
+
 		if err := repo.Update(ctx, m.ID, updateParams); err != nil {
 			return nil, &ServerError{Err: err, Status: statusFailedUpdateTransaction}
 		}
@@ -389,7 +477,7 @@ func (s *transactionServiceServer) UpdateTransaction(ctx context.Context, req *g
 			return nil, &ServerError{Err: err, Status: statusFailedUpdateTransaction}
 		}
 
-		return TransactionToProto(n.OrganizationResourceName(), m, creditLA, debitLA), nil
+		return TransactionToProto(n.OrganizationResourceName(), m, creditLA, debitLA, reservationNameForTransaction(ctx, tx, n.Organization, m)), nil
 	})
 }
 

@@ -2,6 +2,7 @@ package xmlformat
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"time"
@@ -426,7 +427,11 @@ func ImportDocument(ctx context.Context, db *gorm.DB, orgID uuid.UUID, doc *Docu
 			}
 		}
 
-		// Budgets and revisions
+		// Budgets and revisions. reservationIDMap maps a document reservation
+		// ID to its restored UUID and account, so transaction assignments can
+		// reference reservations imported later in the same document.
+		reservationIDMap := make(map[string]uuid.UUID)
+		reservationAccountMap := make(map[uuid.UUID]uuid.UUID)
 		for _, b := range orgDoc.Budgets {
 			if b.ID == "" {
 				return fmt.Errorf("budget missing id")
@@ -583,6 +588,73 @@ func ImportDocument(ctx context.Context, db *gorm.DB, orgID uuid.UUID, doc *Docu
 						return fmt.Errorf("create revision account value: %w", err)
 					}
 				}
+
+				// Reservations of this revision. Unlike value rows, reservations
+				// carry stable UUIDs and slugs, so they upsert on their id.
+				for _, res := range r.Reservations {
+					if res.ID == "" {
+						return fmt.Errorf("revision %q reservation missing id", r.ID)
+					}
+					reservationID, err := uuid.Parse(res.ID)
+					if err != nil {
+						return fmt.Errorf("revision %q invalid reservation id %q: %w", r.ID, res.ID, err)
+					}
+					resAccountID, ok := accountIDMap[res.AccountID]
+					if !ok {
+						return fmt.Errorf("revision %q reservation %q: unknown account id %q", r.ID, res.ID, res.AccountID)
+					}
+					resValue, err := parseDecimal(res.Value)
+					if err != nil {
+						return fmt.Errorf("revision %q reservation %q: %w", r.ID, res.ID, err)
+					}
+					resCustomID := res.CustomID
+					if resCustomID == "" {
+						resCustomID = reservationID.String()
+					}
+					rm := &model.Reservation{
+						ID:                 reservationID,
+						CustomID:           resCustomID,
+						OrganizationID:     orgID,
+						BudgetID:           budgetID,
+						BudgetRevisionID:   revisionID,
+						AccountID:          resAccountID,
+						DisplayName:        res.DisplayName,
+						DisplayDescription: res.DisplayDescription,
+						Value:              resValue,
+						Owners:             res.Owners,
+						ApprovedBy:         res.ApprovedBy,
+						ApprovedWhere:      res.ApprovedWhere,
+					}
+					if res.DecayTime != "" {
+						decayTime, err := time.Parse(time.RFC3339, res.DecayTime)
+						if err != nil {
+							return fmt.Errorf("revision %q reservation %q: invalid decayTime %q: %w", r.ID, res.ID, res.DecayTime, err)
+						}
+						rm.DecayTime = sql.NullTime{Time: decayTime, Valid: true}
+					}
+					if res.ApprovedAt != "" {
+						approvedAt, err := time.Parse(DateLayout, res.ApprovedAt)
+						if err != nil {
+							return fmt.Errorf("revision %q reservation %q: invalid approvedAt %q: %w", r.ID, res.ID, res.ApprovedAt, err)
+						}
+						rm.ApprovedAt = sql.NullTime{Time: approvedAt, Valid: true}
+					}
+					if err := upsertAudited(ctx, audits, func() audit.Subject {
+						return audit.Subject{
+							ResourceName:   fmt.Sprintf("organizations/%s/budgets/%s/revisions/%s/reservations/%s", orgID, customID, revCustomID, rm.CustomID),
+							ResourceID:     rm.ID,
+							OrganizationID: orgNullID,
+						}
+					}, func() (any, error) {
+						return findExisting(tx, &model.Reservation{}, "id = ?", reservationID)
+					}, func() error {
+						return upsert(tx, rm)
+					}, rm); err != nil {
+						return fmt.Errorf("create revision reservation %q: %w", res.ID, err)
+					}
+					reservationIDMap[res.ID] = reservationID
+					reservationAccountMap[reservationID] = resAccountID
+				}
 			}
 		}
 
@@ -668,11 +740,23 @@ func ImportDocument(ctx context.Context, db *gorm.DB, orgID uuid.UUID, doc *Docu
 				if err != nil {
 					return fmt.Errorf("transaction %q assignment %q: %w", t.ID, a.AccountID, err)
 				}
+				var reservationID uuid.NullUUID
+				if a.ReservationID != "" {
+					resID, ok := reservationIDMap[a.ReservationID]
+					if !ok {
+						return fmt.Errorf("transaction %q assignment: unknown reservation id %q", t.ID, a.ReservationID)
+					}
+					if reservationAccountMap[resID] != accountID {
+						return fmt.Errorf("transaction %q assignment: reservation %q does not belong to account %q", t.ID, a.ReservationID, a.AccountID)
+					}
+					reservationID = uuid.NullUUID{UUID: resID, Valid: true}
+				}
 				ta := &model.TransactionAssignment{
 					OrganizationID: orgID,
 					TransactionID:  transactionID,
 					AccountID:      accountID,
 					Value:          value,
+					ReservationID:  reservationID,
 				}
 				if err := upsertAudited(ctx, audits, func() audit.Subject {
 					return audit.Subject{

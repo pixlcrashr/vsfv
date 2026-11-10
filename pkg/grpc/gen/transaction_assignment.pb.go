@@ -42,6 +42,11 @@ type TransactionAssignment struct {
 	Account string `protobuf:"bytes,4,opt,name=account,proto3" json:"account,omitempty"`
 	// The assigned value amount.
 	Value *Decimal `protobuf:"bytes,5,opt,name=value,proto3" json:"value,omitempty"`
+	// Resource name of the reservation this assignment is covered by, if any.
+	// When set, the reservation must belong to the same account as the
+	// assignment. Empty means the assignment has no reservation.
+	// Format: organizations/{organization}/budgets/{budget}/revisions/{revision}/reservations/{reservation}
+	Reservation string `protobuf:"bytes,8,opt,name=reservation,proto3" json:"reservation,omitempty"`
 	// Last modification timestamp.
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	// Creation timestamp.
@@ -115,6 +120,13 @@ func (x *TransactionAssignment) GetValue() *Decimal {
 	return nil
 }
 
+func (x *TransactionAssignment) GetReservation() string {
+	if x != nil {
+		return x.Reservation
+	}
+	return ""
+}
+
 func (x *TransactionAssignment) GetUpdateTime() *timestamppb.Timestamp {
 	if x != nil {
 		return x.UpdateTime
@@ -186,7 +198,7 @@ type ListTransactionAssignmentsRequest struct {
 	// A page token from a previous ListTransactionAssignments call.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// Filter expression conforming to AIP-160.
-	// Supported fields: account.
+	// Supported fields: account, reservation.
 	// Example: "account=\"organizations/{organization}/accounts/{account}\"".
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Order by expression (e.g. "value desc", "create_time").
@@ -492,7 +504,7 @@ var File_pixlcrashr_vsfv_v1_transaction_assignment_proto protoreflect.FileDescri
 
 const file_pixlcrashr_vsfv_v1_transaction_assignment_proto_rawDesc = "" +
 	"\n" +
-	"/pixlcrashr/vsfv/v1/transaction_assignment.proto\x12\x12pixlcrashr.vsfv.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a pixlcrashr/vsfv/v1/decimal.proto\"\x98\x04\n" +
+	"/pixlcrashr/vsfv/v1/transaction_assignment.proto\x12\x12pixlcrashr.vsfv.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a pixlcrashr/vsfv/v1/decimal.proto\"\xe3\x04\n" +
 	"\x15TransactionAssignment\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12\x1d\n" +
 	"\x03uid\x18\x02 \x01(\tB\v\xe0A\x03\xe2\x8c\xcf\xd7\b\x02\b\x01R\x03uid\x12I\n" +
@@ -500,7 +512,9 @@ const file_pixlcrashr_vsfv_v1_transaction_assignment_proto_rawDesc = "" +
 	"\x1fvsfv.pixlcrashr.dev/TransactionR\vtransaction\x12=\n" +
 	"\aaccount\x18\x04 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
 	"\x1bvsfv.pixlcrashr.dev/AccountR\aaccount\x126\n" +
-	"\x05value\x18\x05 \x01(\v2\x1b.pixlcrashr.vsfv.v1.DecimalB\x03\xe0A\x02R\x05value\x12@\n" +
+	"\x05value\x18\x05 \x01(\v2\x1b.pixlcrashr.vsfv.v1.DecimalB\x03\xe0A\x02R\x05value\x12I\n" +
+	"\vreservation\x18\b \x01(\tB'\xe0A\x01\xfaA!\n" +
+	"\x1fvsfv.pixlcrashr.dev/ReservationR\vreservation\x12@\n" +
 	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
 	"updateTime\x12@\n" +
 	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +

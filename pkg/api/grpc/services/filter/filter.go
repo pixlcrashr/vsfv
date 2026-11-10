@@ -133,6 +133,11 @@ var (
 	transactionAssignmentDecls = mustDecls(
 		filtering.DeclareIdent("account", filtering.TypeString),
 		filtering.DeclareIdent("transaction", filtering.TypeString),
+		filtering.DeclareIdent("reservation", filtering.TypeString),
+	)
+	reservationDecls = mustDecls(
+		filtering.DeclareIdent("account", filtering.TypeString),
+		filtering.DeclareIdent("revision", filtering.TypeString),
 	)
 	committeeDecls = mustDecls(
 		filtering.DeclareIdent("display_name", filtering.TypeString),
@@ -709,6 +714,17 @@ func ParseLedgerAccountFilter(raw string) (cond.Cond, error) {
 // ParseTransactionAssignmentFilter parses an AIP-160 filter string into an abstract condition chain.
 func ParseTransactionAssignmentFilter(raw string) (cond.Cond, error) {
 	f, err := parseWith(raw, transactionAssignmentDecls)
+	if err != nil || f == nil {
+		return nil, err
+	}
+	return buildCond(f.CheckedExpr.GetExpr(), 0)
+}
+
+// ── Reservation ──────────────────────────────────────────────────────────────
+
+// ParseReservationFilter parses an AIP-160 filter string into an abstract condition chain.
+func ParseReservationFilter(raw string) (cond.Cond, error) {
+	f, err := parseWith(raw, reservationDecls)
 	if err != nil || f == nil {
 		return nil, err
 	}

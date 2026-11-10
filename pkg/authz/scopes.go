@@ -25,6 +25,8 @@ const (
 	ScopeLedgerYearWrite      = "ledgerYear:write"
 	ScopeTransactionsRead     = "transactions:read"
 	ScopeTransactionsWrite    = "transactions:write"
+	ScopeReservationsRead     = "reservations:read"
+	ScopeReservationsWrite    = "reservations:write"
 	ScopeMatrixRead           = "matrix:read"
 	ScopeMatrixWrite          = "matrix:write"
 	ScopeReportsRead          = "reports:read"
@@ -58,6 +60,7 @@ var AllAPIScopes = []string{
 	ScopeLedgerAccountRead, ScopeLedgerAccountWrite,
 	ScopeLedgerYearRead, ScopeLedgerYearWrite,
 	ScopeTransactionsRead, ScopeTransactionsWrite,
+	ScopeReservationsRead, ScopeReservationsWrite,
 	ScopeMatrixRead, ScopeMatrixWrite,
 	ScopeReportsRead, ScopeReportsWrite,
 	ScopeReportTemplatesRead, ScopeReportTemplatesWrite,
@@ -88,6 +91,8 @@ var ScopeToResource = map[string]string{
 	ScopeLedgerYearWrite:      ResourceLedgerYear,
 	ScopeTransactionsRead:     ResourceTransactions,
 	ScopeTransactionsWrite:    ResourceTransactions,
+	ScopeReservationsRead:     ResourceReservations,
+	ScopeReservationsWrite:    ResourceReservations,
 	ScopeMatrixRead:           ResourceMatrix,
 	ScopeMatrixWrite:          ResourceMatrix,
 	ScopeReportsRead:          ResourceReports,

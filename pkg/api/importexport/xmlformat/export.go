@@ -3,6 +3,7 @@ package xmlformat
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/cockroachdb/apd/v3"
 	"github.com/google/uuid"
@@ -22,6 +23,7 @@ type ExportRepositoryDependencies struct {
 	BudgetAccountValueRepo         *repository.BudgetAccountValueRepository
 	BudgetRevisionRepo             *repository.BudgetRevisionRepository
 	BudgetRevisionAccountValueRepo *repository.BudgetRevisionAccountValueRepository
+	ReservationRepo                *repository.ReservationRepository
 	LedgerAccountRepo              *repository.LedgerAccountRepository
 	LedgerYearRepo                 *repository.LedgerYearRepository
 	TransactionRepo                *repository.TransactionRepository
@@ -213,6 +215,36 @@ func ExportOrganization(ctx context.Context, deps *ExportRepositoryDependencies,
 				})
 			}
 
+			reservations, _, err := deps.ReservationRepo.List(ctx, repository.ListReservationsParams{
+				BudgetRevisionID: r.ID,
+				PageSize:         100000,
+			})
+			if err != nil {
+				return nil, fmt.Errorf("list reservations: %w", err)
+			}
+
+			var docReservations []Reservation
+			for _, res := range reservations {
+				docReservation := Reservation{
+					ID:                 res.ID.String(),
+					CustomID:           res.CustomID,
+					AccountID:          res.AccountID.String(),
+					DisplayName:        res.DisplayName,
+					DisplayDescription: res.DisplayDescription,
+					Value:              res.Value.String(),
+					ApprovedBy:         res.ApprovedBy,
+					ApprovedWhere:      res.ApprovedWhere,
+					Owners:             res.Owners,
+				}
+				if res.DecayTime.Valid {
+					docReservation.DecayTime = res.DecayTime.Time.Format(time.RFC3339)
+				}
+				if res.ApprovedAt.Valid {
+					docReservation.ApprovedAt = res.ApprovedAt.Time.Format(DateLayout)
+				}
+				docReservations = append(docReservations, docReservation)
+			}
+
 			docRevisions = append(docRevisions, BudgetRevision{
 				ID:                 r.ID.String(),
 				CustomID:           r.CustomID,
@@ -220,6 +252,7 @@ func ExportOrganization(ctx context.Context, deps *ExportRepositoryDependencies,
 				DisplayDescription: r.DisplayDescription,
 				Date:               r.Date.Format(DateLayout),
 				AccountValues:      revValues,
+				Reservations:       docReservations,
 			})
 		}
 
@@ -261,10 +294,14 @@ func ExportOrganization(ctx context.Context, deps *ExportRepositoryDependencies,
 
 		var asgs []TransactionAssignment
 		for _, a := range assignments {
-			asgs = append(asgs, TransactionAssignment{
+			docAssignment := TransactionAssignment{
 				AccountID: a.AccountID.String(),
 				Value:     a.Value.String(),
-			})
+			}
+			if a.ReservationID.Valid {
+				docAssignment.ReservationID = a.ReservationID.UUID.String()
+			}
+			asgs = append(asgs, docAssignment)
 		}
 
 		docTransactions = append(docTransactions, Transaction{
@@ -358,6 +395,7 @@ func makeExportRepositoryDependencies(db *gorm.DB) *ExportRepositoryDependencies
 		BudgetAccountValueRepo:         repository.NewBudgetAccountValueRepository(db),
 		BudgetRevisionRepo:             repository.NewBudgetRevisionRepository(db),
 		BudgetRevisionAccountValueRepo: repository.NewBudgetRevisionAccountValueRepository(db),
+		ReservationRepo:                repository.NewReservationRepository(db),
 		LedgerAccountRepo:              repository.NewLedgerAccountRepository(db),
 		LedgerYearRepo:                 repository.NewLedgerYearRepository(db),
 		TransactionRepo:                repository.NewTransactionRepository(db),
