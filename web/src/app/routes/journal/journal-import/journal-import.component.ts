@@ -21,6 +21,7 @@ import {
   ImportTransaction,
   AccountOption,
   AccountAssignment,
+  JournalImportReservation,
   JournalImportType,
 } from './journal-import.data-service';
 import { CurrencyInputComponent } from './currency-input/currency-input.component';
@@ -226,6 +227,20 @@ interface TransactionRow {
                                   <app-currency-input
                                     [(value)]="assignment.value"
                                   />
+                                  <select
+                                    [ngModel]="assignment.reservationId ?? ''"
+                                    (ngModelChange)="onAssignmentReservationChange(row, i, $event)"
+                                    class="px-1.5 py-1 text-xs border border-gray-300 rounded bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    i18n-title
+                                    title="Optionale Reservierung, die diesen Betrag abdeckt"
+                                  >
+                                    <option i18n value="">Keine Reservierung</option>
+                                    @for (reservation of reservationsForAccount(assignment.accountId); track reservation.uid) {
+                                      <option [value]="reservation.uid">
+                                        {{ reservation.revisionLabel }} · {{ reservation.displayName }}
+                                      </option>
+                                    }
+                                  </select>
                                   <button
                                     type="button"
                                     (click)="removeAssignment(row, i)"
@@ -301,12 +316,17 @@ export class JournalImportComponent implements OnInit {
   readonly loading = signal(true);
   readonly uploading = signal(false);
   readonly accounts = signal<AccountOption[]>([]);
+  readonly reservations = signal<JournalImportReservation[]>([]);
   readonly selectedFile = signal<File | null>(null);
   readonly transactions = signal<TransactionRow[] | null>(null);
   readonly closedYearsCount = signal(0);
 
   readonly activeAccounts = computed(() =>
     this.accounts().filter(a => !a.isArchived).sort((a, b) => naturalCompare(a.name, b.name))
+  );
+
+  readonly activeReservations = computed(() =>
+    this.reservations().filter(r => !r.isDecayed)
   );
 
   readonly pendingRows = computed(() =>
@@ -327,12 +347,30 @@ export class JournalImportComponent implements OnInit {
     this.breadcrumbs[0].path = `/organizations/${this.orgId}/journal`;
     this.loading.set(false);
     this.loadAccounts();
+    this.loadReservations();
   }
 
   private loadAccounts(): void {
     this.dataService.getAvailableAccounts(this.orgId).subscribe({
       next: (accounts) => this.accounts.set(accounts),
     });
+  }
+
+  private loadReservations(): void {
+    this.dataService.getReservations(this.orgId).subscribe({
+      next: (reservations) => this.reservations.set(reservations),
+      error: () => this.reservations.set([]),
+    });
+  }
+
+  /** Active reservations of one account, labeled with revision + name. */
+  reservationsForAccount(accountId: string): JournalImportReservation[] {
+    return this.activeReservations().filter(r => r.accountId === accountId);
+  }
+
+  onAssignmentReservationChange(row: TransactionRow, index: number, value: string): void {
+    row.assignments[index] = { ...row.assignments[index], reservationId: value || undefined };
+    this.transactions.update(rows => rows ? [...rows] : null);
   }
 
   onFileSelected(event: Event): void {
@@ -362,7 +400,7 @@ export class JournalImportComponent implements OnInit {
         this.transactions.set(
           result.transactions.map(t => ({
             transaction: t,
-            assignments: [{ accountId: '', value: t.amount }],
+            assignments: [{ accountId: '', value: t.amount, reservationId: undefined }],
             importing: false,
             imported: false,
             ignored: false,
@@ -382,7 +420,7 @@ export class JournalImportComponent implements OnInit {
 
   addAssignment(row: TransactionRow): void {
     const remaining = this.getRemainingAmount(row);
-    row.assignments = [...row.assignments, { accountId: '', value: remaining.toFixed(2) }];
+    row.assignments = [...row.assignments, { accountId: '', value: remaining.toFixed(2), reservationId: undefined }];
   }
 
   removeAssignment(row: TransactionRow, index: number): void {

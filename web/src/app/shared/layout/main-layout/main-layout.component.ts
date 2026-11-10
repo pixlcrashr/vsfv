@@ -280,6 +280,7 @@ export class MainLayoutComponent implements OnInit {
       { name: $localize`Kontenvergleich`, path: `/organizations/${orgId}/accounts/compare` },
       { name: $localize`Kontengruppen`, path: `/organizations/${orgId}/accountGroups` },
       { name: $localize`Journal`, path: `/organizations/${orgId}/journal` },
+      { name: $localize`Reservierungen`, path: `/organizations/${orgId}/reservations` },
       { name: $localize`Berichte`, path: `/organizations/${orgId}/reports` },
       { name: $localize`Berichtsvorlagen`, path: `/organizations/${orgId}/reportTemplates` },
     ];

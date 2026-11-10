@@ -16,6 +16,21 @@ export class MatrixValuesCacheService {
   private readonly target = new Map<string, Map<string, Decimal>>();
   /** budgetId -> accountId -> actual value */
   private readonly actual = new Map<string, Map<string, Decimal>>();
+  /** revision id (= tag id) -> accountId -> sum of active reservations */
+  private readonly reserved = new Map<string, Map<string, Decimal>>();
+
+  /** Whether any reservations were loaded for the organization. */
+  hasReserved(): boolean {
+    return this.reserved.size > 0;
+  }
+
+  /** Replaces the whole reservation map (fetched org-wide in one request). */
+  putReserved(values: Map<string, Map<string, Decimal>>): void {
+    this.reserved.clear();
+    for (const [revisionId, perAccount] of values) {
+      this.reserved.set(revisionId, perAccount);
+    }
+  }
 
   hasBudget(budgetId: string): boolean {
     return this.editable.has(budgetId);
@@ -42,6 +57,7 @@ export class MatrixValuesCacheService {
     this.editable.clear();
     this.target.clear();
     this.actual.clear();
+    this.reserved.clear();
   }
 
   /**
@@ -52,11 +68,13 @@ export class MatrixValuesCacheService {
     editable: ReadonlyMap<string, ReadonlyMap<string, Decimal>>;
     target: ReadonlyMap<string, ReadonlyMap<string, Decimal>>;
     actual: ReadonlyMap<string, ReadonlyMap<string, Decimal>>;
+    reserved: ReadonlyMap<string, ReadonlyMap<string, Decimal>>;
   } {
     return {
       editable: this.editable,
       target: this.target,
       actual: this.actual,
+      reserved: this.reserved,
     };
   }
 }

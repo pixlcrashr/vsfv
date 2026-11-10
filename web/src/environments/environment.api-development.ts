@@ -24,6 +24,8 @@ import { HttpTransactionEditDataService } from '../lib/data/http/transaction-edi
 import { HttpJournalListDataService } from '../lib/data/http/journal-list.data-service.http';
 import { HttpJournalAssignmentEditorDataService } from '../lib/data/http/journal-assignment-editor.data-service.http';
 import { HttpJournalImportDataService } from '../lib/data/http/journal-import.data-service.http';
+import { HttpReservationListDataService } from '../lib/data/http/reservation-list.data-service.http';
+import { HttpReservationEditDataService } from '../lib/data/http/reservation-edit.data-service.http';
 import { HttpDashboardDataService } from '../lib/data/http/dashboard.data-service.http';
 import { HttpMatrixDataService } from '../lib/data/http/matrix.data-service.http';
 import { HttpUserListDataService } from '../lib/data/http/user-list.data-service.http';
@@ -86,6 +88,8 @@ export const environment = {
     journalList: HttpJournalListDataService,
     journalAssignmentEditor: HttpJournalAssignmentEditorDataService,
     journalImport: HttpJournalImportDataService,
+    reservationList: HttpReservationListDataService,
+    reservationEdit: HttpReservationEditDataService,
     dashboard: HttpDashboardDataService,
     matrix: HttpMatrixDataService,
     userList: HttpUserListDataService,

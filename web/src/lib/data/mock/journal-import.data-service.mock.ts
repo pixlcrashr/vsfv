@@ -7,6 +7,7 @@ import {
   ImportSingleTransactionRequest,
   AccountOption,
   UploadResult,
+  JournalImportReservation,
   JournalImportType,
 } from '../../../app/routes/journal/journal-import/journal-import.data-service';
 
@@ -20,6 +21,26 @@ export class MockJournalImportDataService extends JournalImportDataService {
       { id: faker.string.uuid(), name: '2-02 | Material', isArchived: false },
       { id: faker.string.uuid(), name: '3-01 | Verwaltung', isArchived: false },
       { id: faker.string.uuid(), name: '3-02 | Reisekosten', isArchived: true },
+    ]).pipe(delay(200));
+  }
+
+  getReservations(organizationId: string): Observable<JournalImportReservation[]> {
+    const accountId = faker.string.uuid();
+    return of([
+      {
+        uid: faker.string.uuid(),
+        displayName: 'Sommerfest 2026',
+        revisionLabel: 'Satzung 2026',
+        accountId,
+        isDecayed: false,
+      },
+      {
+        uid: faker.string.uuid(),
+        displayName: 'Werbung Q3',
+        revisionLabel: 'Nachtrag 1',
+        accountId: faker.string.uuid(),
+        isDecayed: false,
+      },
     ]).pipe(delay(200));
   }
 

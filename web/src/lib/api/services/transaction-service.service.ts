@@ -18,8 +18,8 @@ import { V1Decimal } from '../models/v1decimal';
   providedIn: 'root',
 })
 class TransactionServiceService extends __BaseService {
-  static readonly TransactionServiceDeleteTransactionPath = '/v1/{name_14}';
-  static readonly TransactionServiceGetTransactionPath = '/v1/{name_20}';
+  static readonly TransactionServiceDeleteTransactionPath = '/v1/{name_15}';
+  static readonly TransactionServiceGetTransactionPath = '/v1/{name_21}';
   static readonly TransactionServiceListTransactionsPath = '/v1/{parent}/transactions';
   static readonly TransactionServiceCreateTransactionPath = '/v1/{parent}/transactions';
   static readonly TransactionServiceUpdateTransactionPath = '/v1/{transaction.name}';
@@ -37,18 +37,18 @@ class TransactionServiceService extends __BaseService {
    *   Scope: transactions:write
    *   Permission: transactions:delete
    *   Domain: organization-scoped
-   * @param name_14 The resource name of the transaction.
+   * @param name_15 The resource name of the transaction.
    * Format: organizations/{organization}/transactions/{transaction}
    * @return A successful response.
    */
-  TransactionServiceDeleteTransactionResponse(name14: string): __Observable<__StrictHttpResponse<{}>> {
+  TransactionServiceDeleteTransactionResponse(name15: string): __Observable<__StrictHttpResponse<{}>> {
     let __params = this.newParams();
     let __headers = new HttpHeaders();
     let __body: any = null;
 
     let req = new HttpRequest<any>(
       'DELETE',
-      this.rootUrl + `/v1/${encodeURIComponent(String(name14))}`,
+      this.rootUrl + `/v1/${encodeURIComponent(String(name15))}`,
       __body,
       {
         headers: __headers,
@@ -69,12 +69,12 @@ class TransactionServiceService extends __BaseService {
    *   Scope: transactions:write
    *   Permission: transactions:delete
    *   Domain: organization-scoped
-   * @param name_14 The resource name of the transaction.
+   * @param name_15 The resource name of the transaction.
    * Format: organizations/{organization}/transactions/{transaction}
    * @return A successful response.
    */
-  TransactionServiceDeleteTransaction(name14: string): __Observable<{}> {
-    return this.TransactionServiceDeleteTransactionResponse(name14).pipe(
+  TransactionServiceDeleteTransaction(name15: string): __Observable<{}> {
+    return this.TransactionServiceDeleteTransactionResponse(name15).pipe(
       __map(_r => _r.body as {})
     );
   }
@@ -85,18 +85,18 @@ class TransactionServiceService extends __BaseService {
    *   Scope: transactions:read
    *   Permission: transactions:read
    *   Domain: organization-scoped
-   * @param name_20 The resource name of the transaction.
+   * @param name_21 The resource name of the transaction.
    * Format: organizations/{organization}/transactions/{transaction}
    * @return A successful response.
    */
-  TransactionServiceGetTransactionResponse(name20: string): __Observable<__StrictHttpResponse<V1Transaction>> {
+  TransactionServiceGetTransactionResponse(name21: string): __Observable<__StrictHttpResponse<V1Transaction>> {
     let __params = this.newParams();
     let __headers = new HttpHeaders();
     let __body: any = null;
 
     let req = new HttpRequest<any>(
       'GET',
-      this.rootUrl + `/v1/${encodeURIComponent(String(name20))}`,
+      this.rootUrl + `/v1/${encodeURIComponent(String(name21))}`,
       __body,
       {
         headers: __headers,
@@ -117,12 +117,12 @@ class TransactionServiceService extends __BaseService {
    *   Scope: transactions:read
    *   Permission: transactions:read
    *   Domain: organization-scoped
-   * @param name_20 The resource name of the transaction.
+   * @param name_21 The resource name of the transaction.
    * Format: organizations/{organization}/transactions/{transaction}
    * @return A successful response.
    */
-  TransactionServiceGetTransaction(name20: string): __Observable<V1Transaction> {
-    return this.TransactionServiceGetTransactionResponse(name20).pipe(
+  TransactionServiceGetTransaction(name21: string): __Observable<V1Transaction> {
+    return this.TransactionServiceGetTransactionResponse(name21).pipe(
       __map(_r => _r.body as V1Transaction)
     );
   }
@@ -410,7 +410,7 @@ module TransactionServiceService {
     /**
      * The transaction to update.
      */
-    transaction: {uid?: string, credit_ledger_account: string, debit_ledger_account: string, amount: V1Decimal, description?: string, reference?: string, booked_at: string, document_date: string, document_id?: string, update_time?: string, create_time?: string, etag?: string};
+    transaction: {uid?: string, credit_ledger_account: string, debit_ledger_account: string, amount: V1Decimal, description?: string, reference?: string, booked_at: string, document_date: string, document_id?: string, update_time?: string, create_time?: string, etag?: string, reservation?: string};
   }
 }
 

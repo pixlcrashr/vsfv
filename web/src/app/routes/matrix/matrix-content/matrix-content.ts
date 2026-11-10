@@ -144,6 +144,7 @@ import { MatrixValueStoreService } from '../matrix-value-store.service';
     @let targetEnabled = header.isTargetButtonSelected();
     @let actualEnabled = header.isActualButtonSelected();
     @let differenceEnabled = header.isDifferenceButtonSelected();
+    @let reservedEnabled = header.isReservedButtonSelected();
     @let accColSpan = accountColSpan();
     @let selectedBudgets = filteredColumns();
     @let rows = filteredRows();
@@ -202,13 +203,16 @@ import { MatrixValueStoreService } from '../matrix-value-store.service';
 
               @for (tag of col.tags; track tag.tagId) {
                 @if (targetEnabled) {
-                  <th [class.last-revision-column]="!(actualEnabled || differenceEnabled)">Soll</th>
+                  <th [class.last-revision-column]="!(actualEnabled || differenceEnabled || reservedEnabled)">Soll</th>
                 }
                 @if (actualEnabled) {
-                  <th [class.last-revision-column]="!differenceEnabled">Ist</th>
+                  <th [class.last-revision-column]="!(differenceEnabled || reservedEnabled)">Ist</th>
                 }
                 @if (differenceEnabled) {
-                  <th class="last-revision-column">Diff</th>
+                  <th [class.last-revision-column]="!reservedEnabled">Diff</th>
+                }
+                @if (reservedEnabled) {
+                  <th class="last-revision-column" i18n>Reserviert</th>
                 }
               }
             }
@@ -253,18 +257,23 @@ import { MatrixValueStoreService } from '../matrix-value-store.service';
 
               @for (tagValues of budgetValues.tags; track tagValues.tagId) {
                 @if (targetEnabled) {
-                  <td [class.last-revision-column]="!(actualEnabled || differenceEnabled)" class="value-cell">
+                  <td [class.last-revision-column]="!(actualEnabled || differenceEnabled || reservedEnabled)" class="value-cell">
                     <app-matrix-value-span [value]="tagValues.targetValue()" />
                   </td>
                 }
                 @if (actualEnabled) {
-                  <td [class.last-revision-column]="!differenceEnabled" class="value-cell">
+                  <td [class.last-revision-column]="!(differenceEnabled || reservedEnabled)" class="value-cell">
                     <app-matrix-value-span [value]="budgetValues.actualValue" />
                   </td>
                 }
                 @if (differenceEnabled) {
-                  <td class="last-revision-column value-cell">
+                  <td [class.last-revision-column]="!reservedEnabled" class="value-cell">
                     <app-matrix-value-span [value]="tagValues.diffValue()" />
+                  </td>
+                }
+                @if (reservedEnabled) {
+                  <td class="last-revision-column value-cell text-amber-700 dark:text-amber-400">
+                    <app-matrix-value-span [value]="tagValues.reservedValue" />
                   </td>
                 }
               }
@@ -285,12 +294,15 @@ import { MatrixValueStoreService } from '../matrix-value-store.service';
 
                   @for (tag of col.tags; track tag.tagId) {
                     @if (targetEnabled) {
-                      <td [class.last-revision-column]="!(actualEnabled || differenceEnabled)"></td>
+                      <td [class.last-revision-column]="!(actualEnabled || differenceEnabled || reservedEnabled)"></td>
                     }
                     @if (actualEnabled) {
-                      <td [class.last-revision-column]="!differenceEnabled"></td>
+                      <td [class.last-revision-column]="!(differenceEnabled || reservedEnabled)"></td>
                     }
                     @if (differenceEnabled) {
+                      <td [class.last-revision-column]="!reservedEnabled"></td>
+                    }
+                    @if (reservedEnabled) {
                       <td class="last-revision-column"></td>
                     }
                   }
@@ -371,8 +383,9 @@ export class MatrixContent {
     const target = this.matrixHeader().isTargetButtonSelected();
     const actual = this.matrixHeader().isActualButtonSelected();
     const difference = this.matrixHeader().isDifferenceButtonSelected();
+    const reserved = this.matrixHeader().isReservedButtonSelected();
 
-    return Math.max((target ? 1 : 0) + (actual ? 1 : 0) + (difference ? 1 : 0), 1);
+    return Math.max((target ? 1 : 0) + (actual ? 1 : 0) + (difference ? 1 : 0) + (reserved ? 1 : 0), 1);
   });
 
   hasChanged(budgetId: string, accountId: string): boolean {

@@ -166,6 +166,15 @@ export class PermissionCatalogService {
       ],
     },
     {
+      name: 'Reservierungen',
+      permissions: [
+        { id: Permissions.RESERVATIONS_READ, name: 'Reservierungen anzeigen', description: 'Reservierungen einsehen' },
+        { id: Permissions.RESERVATIONS_CREATE, name: 'Reservierungen erstellen', description: 'Reservierungen erstellen' },
+        { id: Permissions.RESERVATIONS_UPDATE, name: 'Reservierungen bearbeiten', description: 'Reservierungen ändern' },
+        { id: Permissions.RESERVATIONS_DELETE, name: 'Reservierungen löschen', description: 'Reservierungen löschen' },
+      ],
+    },
+    {
       name: 'Audit-Log',
       permissions: [
         { id: Permissions.AUDIT_LOGS_READ, name: 'Audit-Log anzeigen', description: 'Änderungshistorie einsehen' },

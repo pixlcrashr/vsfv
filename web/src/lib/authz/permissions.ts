@@ -36,6 +36,11 @@ export const Permissions = {
   TRANSACTIONS_UPDATE: 'transactions:update',
   TRANSACTIONS_DELETE: 'transactions:delete',
 
+  RESERVATIONS_READ: 'reservations:read',
+  RESERVATIONS_CREATE: 'reservations:create',
+  RESERVATIONS_UPDATE: 'reservations:update',
+  RESERVATIONS_DELETE: 'reservations:delete',
+
   MATRIX_READ: 'matrix:read',
   MATRIX_UPDATE: 'matrix:update',
 

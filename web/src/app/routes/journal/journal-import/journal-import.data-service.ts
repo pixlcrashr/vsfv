@@ -18,12 +18,23 @@ export interface ImportTransaction {
 export interface AccountAssignment {
   accountId: string;
   value: string;
+  /** UID of the reservation covering this assignment, if any. */
+  reservationId?: string;
 }
 
 export interface AccountOption {
   id: string;
   name: string;
   isArchived: boolean;
+}
+
+/** Active reservations available for assignment during import. */
+export interface JournalImportReservation {
+  uid: string;
+  displayName: string;
+  revisionLabel: string;
+  accountId: string;
+  isDecayed: boolean;
 }
 
 export interface UploadResult {
@@ -45,6 +56,8 @@ export interface ImportSingleTransactionRequest {
 
 export abstract class JournalImportDataService {
   abstract getAvailableAccounts(organizationId: string): Observable<AccountOption[]>;
+  /** Lists active (non-decayed) reservations of the organization. */
+  abstract getReservations(organizationId: string): Observable<JournalImportReservation[]>;
   abstract uploadFile(organizationId: string, type: JournalImportType, file: File): Observable<UploadResult>;
   abstract importTransaction(organizationId: string, request: ImportSingleTransactionRequest): Observable<{ success: boolean }>;
 }

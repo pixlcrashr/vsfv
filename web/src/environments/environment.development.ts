@@ -21,6 +21,8 @@ import { MockTransactionEditDataService } from '../lib/data/mock/transaction-edi
 import { MockJournalListDataService } from '../lib/data/mock/journal-list.data-service.mock';
 import { MockJournalAssignmentEditorDataService } from '../lib/data/mock/journal-assignment-editor.data-service.mock';
 import { MockJournalImportDataService } from '../lib/data/mock/journal-import.data-service.mock';
+import { MockReservationListDataService } from '../lib/data/mock/reservation-list.data-service.mock';
+import { MockReservationEditDataService } from '../lib/data/mock/reservation-edit.data-service.mock';
 import { MockDashboardDataService } from '../lib/data/mock/dashboard.data-service.mock';
 import { MockMatrixDataService } from '../lib/data/mock/matrix.data-service.mock';
 import { MockUserListDataService } from '../lib/data/mock/user-list.data-service.mock';
@@ -81,6 +83,8 @@ export const environment = {
     journalList: MockJournalListDataService,
     journalAssignmentEditor: MockJournalAssignmentEditorDataService,
     journalImport: MockJournalImportDataService,
+    reservationList: MockReservationListDataService,
+    reservationEdit: MockReservationEditDataService,
     dashboard: MockDashboardDataService,
     matrix: MockMatrixDataService,
     userList: MockUserListDataService,

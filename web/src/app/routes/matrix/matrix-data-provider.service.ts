@@ -90,6 +90,11 @@ export interface MatrixRow {
       targetValue: Signal<Decimal>;
       /** Target minus actual; recomputed when the target signal changes. */
       diffValue: Signal<Decimal>;
+      /**
+       * Sum of active reservations for this revision and account. Static and
+       * informational: reservations do not constrain any budget value.
+       */
+      reservedValue: Decimal;
     }[]
   }[];
 }
@@ -191,7 +196,27 @@ export class MatrixDataProviderService {
         )
       : of(void 0);
 
-    return forkJoin([editable$, target$, actual$]).pipe(map(() => void 0));
+    // Reservations are fetched org-wide in one request (they are small and
+    // revision-keyed), but only once per organization: budget/account toggles
+    // that load further values must not refetch (and replace) them. The
+    // refresh button clears the whole cache, so a manual refresh refetches.
+    const reserved$: Observable<void> = this.valuesCache.hasReserved()
+      ? of(void 0)
+      : this.matrixDataService.listMatrixReservedValues(organizationId).pipe(
+          map((values) => {
+            const mapped = new Map<string, Map<string, Decimal>>();
+            for (const [revisionId, perAccount] of Object.entries(values)) {
+              const inner = new Map<string, Decimal>();
+              for (const [accountId, value] of Object.entries(perAccount)) {
+                inner.set(accountId, value);
+              }
+              mapped.set(revisionId, inner);
+            }
+            this.valuesCache.putReserved(mapped);
+          }),
+        );
+
+    return forkJoin([editable$, target$, actual$, reserved$]).pipe(map(() => void 0));
   }
 
   /**
@@ -215,9 +240,11 @@ export class MatrixDataProviderService {
 
     const targetByKey = new Map<string, Decimal>();
     const actualByKey = new Map<string, Decimal>();
+    const reservedByKey = new Map<string, Decimal>();
     const targetKey = (budgetId: string, tagId: string, accountId: string): string =>
       `${budgetId}|${tagId}|${accountId}`;
     const actualKey = (budgetId: string, accountId: string): string => `${budgetId}|${accountId}`;
+    const reservedKey = (tagId: string, accountId: string): string => `${tagId}|${accountId}`;
 
     const isLeaf = (account: AccountWithDepth<Account>): boolean => !index.isParent(account.id);
 
@@ -230,6 +257,10 @@ export class MatrixDataProviderService {
           targetByKey.set(
             targetKey(budget.id, tag.id, account.id),
             cache.target.get(tag.id)?.get(account.id) ?? new Decimal(0),
+          );
+          reservedByKey.set(
+            reservedKey(tag.id, account.id),
+            cache.reserved.get(tag.id)?.get(account.id) ?? new Decimal(0),
           );
         }
         actualByKey.set(
@@ -254,6 +285,11 @@ export class MatrixDataProviderService {
             new Decimal(0),
           );
           targetByKey.set(targetKey(budget.id, tag.id, account.id), sum);
+          const reservedSum = children.reduce(
+            (acc, child) => acc.plus(reservedByKey.get(reservedKey(tag.id, child.id)) ?? new Decimal(0)),
+            new Decimal(0),
+          );
+          reservedByKey.set(reservedKey(tag.id, account.id), reservedSum);
         }
         const actualSum = children.reduce(
           (acc, child) => acc.plus(actualByKey.get(actualKey(budget.id, child.id)) ?? new Decimal(0)),
@@ -344,12 +380,14 @@ export class MatrixDataProviderService {
             tags: (selectedTagsByBudgetId.get(budget.id) ?? []).map(tag => {
               const staticTargetValue = targetByKey.get(targetKey(budget.id, tag.id, account.id)) ?? new Decimal(0);
               const targetValueSignal = signal(staticTargetValue);
+              const reservedValue = reservedByKey.get(reservedKey(tag.id, account.id)) ?? new Decimal(0);
 
               return {
                 tagId: tag.id,
                 isLatest: tag.id === latestTagId,
                 targetValue: targetValueSignal,
-                diffValue: computed(() => targetValueSignal().minus(actualValue))
+                diffValue: computed(() => targetValueSignal().minus(actualValue)),
+                reservedValue
               };
             })
           };

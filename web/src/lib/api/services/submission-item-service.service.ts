@@ -21,8 +21,8 @@ import { V1ListSubmissionItemsResponse } from '../models/v1list-submission-items
 })
 class SubmissionItemServiceService extends __BaseService {
   static readonly SubmissionItemServiceUpdateSubmissionItemPath = '/v1/{item.name}';
-  static readonly SubmissionItemServiceDeleteSubmissionItemPath = '/v1/{name_13}';
-  static readonly SubmissionItemServiceGetSubmissionItemPath = '/v1/{name_19}';
+  static readonly SubmissionItemServiceDeleteSubmissionItemPath = '/v1/{name_14}';
+  static readonly SubmissionItemServiceGetSubmissionItemPath = '/v1/{name_20}';
   static readonly SubmissionItemServiceListSubmissionItemsPath = '/v1/{parent}/items';
   static readonly SubmissionItemServiceCreateSubmissionItemPath = '/v1/{parent}/items';
 
@@ -104,18 +104,18 @@ class SubmissionItemServiceService extends __BaseService {
    *   Scope: submissions:write
    *   Permission: submissions:delete or submissions:update_own
    *   Domain: organization-scoped
-   * @param name_13 The resource name of the item.
+   * @param name_14 The resource name of the item.
    * Format: organizations/{organization}/submissions/{submission}/items/{item}
    * @return A successful response.
    */
-  SubmissionItemServiceDeleteSubmissionItemResponse(name13: string): __Observable<__StrictHttpResponse<{}>> {
+  SubmissionItemServiceDeleteSubmissionItemResponse(name14: string): __Observable<__StrictHttpResponse<{}>> {
     let __params = this.newParams();
     let __headers = new HttpHeaders();
     let __body: any = null;
 
     let req = new HttpRequest<any>(
       'DELETE',
-      this.rootUrl + `/v1/${encodeURIComponent(String(name13))}`,
+      this.rootUrl + `/v1/${encodeURIComponent(String(name14))}`,
       __body,
       {
         headers: __headers,
@@ -138,12 +138,12 @@ class SubmissionItemServiceService extends __BaseService {
    *   Scope: submissions:write
    *   Permission: submissions:delete or submissions:update_own
    *   Domain: organization-scoped
-   * @param name_13 The resource name of the item.
+   * @param name_14 The resource name of the item.
    * Format: organizations/{organization}/submissions/{submission}/items/{item}
    * @return A successful response.
    */
-  SubmissionItemServiceDeleteSubmissionItem(name13: string): __Observable<{}> {
-    return this.SubmissionItemServiceDeleteSubmissionItemResponse(name13).pipe(
+  SubmissionItemServiceDeleteSubmissionItem(name14: string): __Observable<{}> {
+    return this.SubmissionItemServiceDeleteSubmissionItemResponse(name14).pipe(
       __map(_r => _r.body as {})
     );
   }
@@ -154,18 +154,18 @@ class SubmissionItemServiceService extends __BaseService {
    *   Scope: submissions:read
    *   Permission: submissions:read or submissions:read_own
    *   Domain: organization-scoped
-   * @param name_19 The resource name of the item.
+   * @param name_20 The resource name of the item.
    * Format: organizations/{organization}/submissions/{submission}/items/{item}
    * @return A successful response.
    */
-  SubmissionItemServiceGetSubmissionItemResponse(name19: string): __Observable<__StrictHttpResponse<V1SubmissionItem>> {
+  SubmissionItemServiceGetSubmissionItemResponse(name20: string): __Observable<__StrictHttpResponse<V1SubmissionItem>> {
     let __params = this.newParams();
     let __headers = new HttpHeaders();
     let __body: any = null;
 
     let req = new HttpRequest<any>(
       'GET',
-      this.rootUrl + `/v1/${encodeURIComponent(String(name19))}`,
+      this.rootUrl + `/v1/${encodeURIComponent(String(name20))}`,
       __body,
       {
         headers: __headers,
@@ -186,12 +186,12 @@ class SubmissionItemServiceService extends __BaseService {
    *   Scope: submissions:read
    *   Permission: submissions:read or submissions:read_own
    *   Domain: organization-scoped
-   * @param name_19 The resource name of the item.
+   * @param name_20 The resource name of the item.
    * Format: organizations/{organization}/submissions/{submission}/items/{item}
    * @return A successful response.
    */
-  SubmissionItemServiceGetSubmissionItem(name19: string): __Observable<V1SubmissionItem> {
-    return this.SubmissionItemServiceGetSubmissionItemResponse(name19).pipe(
+  SubmissionItemServiceGetSubmissionItem(name20: string): __Observable<V1SubmissionItem> {
+    return this.SubmissionItemServiceGetSubmissionItemResponse(name20).pipe(
       __map(_r => _r.body as V1SubmissionItem)
     );
   }

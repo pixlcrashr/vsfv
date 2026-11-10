@@ -152,6 +152,11 @@ export const routes: Routes = [
         runGuardsAndResolvers: 'paramsOrQueryParamsChange',
         loadChildren: () => import('./routes/matrix/matrix.routes').then((m) => m.MATRIX_ROUTES),
       },
+      {
+        path: 'organizations/:orgId/reservations',
+        runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+        loadChildren: () => import('./routes/reservations/reservations.routes').then((m) => m.RESERVATIONS_ROUTES),
+      },
       // Ledger routes
       {
         path: 'organizations/:orgId/ledgerAccounts',

@@ -9,4 +9,5 @@ export * from './menu.model';
 export * from './organization.model';
 export * from './submission.model';
 export * from './report.model';
+export * from './reservation.model';
 export * from './transaction.model';

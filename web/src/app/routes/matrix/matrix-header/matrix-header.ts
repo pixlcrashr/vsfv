@@ -13,6 +13,7 @@ export interface ExportButtonClickArgs {
   targetValuesEnabled: boolean;
   actualValuesEnabled: boolean;
   differenceValuesEnabled: boolean;
+  reservedValuesEnabled: boolean;
   accountDescriptionsEnabled: boolean;
   revisionDescriptionsEnabled: boolean;
 }
@@ -58,7 +59,7 @@ export interface ExportButtonClickArgs {
           >Ist</button>
           <button
             type="button"
-            class="px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 -ml-px rounded-r cursor-pointer transition-colors relative
+            class="px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 -ml-px cursor-pointer transition-colors relative
                    bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300
                    enabled:hover:bg-gray-100 dark:enabled:hover:bg-gray-700
                    disabled:opacity-50 disabled:cursor-not-allowed"
@@ -70,6 +71,20 @@ export interface ExportButtonClickArgs {
             (click)="isDifferenceButtonSelected.set(!isDifferenceButtonSelected())"
             i18n
           >Diff.</button>
+          <button
+            type="button"
+            class="px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 -ml-px rounded-r cursor-pointer transition-colors relative
+                   bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300
+                   enabled:hover:bg-gray-100 dark:enabled:hover:bg-gray-700
+                   disabled:opacity-50 disabled:cursor-not-allowed"
+            [class.!bg-amber-600]="isReservedButtonSelected()"
+            [class.!text-white]="isReservedButtonSelected()"
+            [class.!border-amber-600]="isReservedButtonSelected()"
+            [class.z-10]="isReservedButtonSelected()"
+            [disabled]="isLoading()"
+            (click)="isReservedButtonSelected.set(!isReservedButtonSelected())"
+            i18n
+          >Reserviert</button>
         </div>
 
         <!-- Budgets Dropdown -->
@@ -392,6 +407,7 @@ export class MatrixHeader {
   isTargetButtonSelected = model<boolean>(true);
   isActualButtonSelected = model<boolean>(false);
   isDifferenceButtonSelected = model<boolean>(false);
+  isReservedButtonSelected = model<boolean>(false);
   isDescriptionButtonSelected = model<boolean>(false);
   isRevisionDescriptionButtonSelected = model<boolean>(false);
   isLoading = input<boolean>(false);
@@ -511,6 +527,7 @@ export class MatrixHeader {
       targetValuesEnabled: this.isTargetButtonSelected(),
       actualValuesEnabled: this.isActualButtonSelected(),
       differenceValuesEnabled: this.isDifferenceButtonSelected(),
+      reservedValuesEnabled: this.isReservedButtonSelected(),
       accountDescriptionsEnabled: this.isDescriptionButtonSelected(),
       revisionDescriptionsEnabled: this.isRevisionDescriptionButtonSelected(),
     });

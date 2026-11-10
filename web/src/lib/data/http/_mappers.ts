@@ -8,6 +8,7 @@ import {
   V1NestedAccount as ApiNestedAccount,
   V1Report as ApiReport,
   V1ReportTemplate as ApiReportTemplate,
+  V1Reservation as ApiReservation,
   V1Transaction as ApiTransaction,
   V1TransactionAssignment as ApiTransactionAssignment,
 } from '../../api/models';
@@ -25,9 +26,12 @@ import {
   HierarchicalAccount,
   Report,
   ReportTemplate,
+  Reservation,
   Transaction,
   TransactionAssignment,
 } from '../../../app/shared/models';
+
+import { Decimal } from 'decimal.js';
 
 export function toDateOnly(date: Date): string {
   return date.toISOString().split('T')[0];
@@ -227,6 +231,7 @@ export function mapApiTransaction(
     assignedAccountId: null,
     isLedgerClosed,
     accountAssignments: assignments,
+    reservationId: t.reservation ? extractUidFromResourceName(t.reservation) : null,
   };
 }
 
@@ -241,5 +246,38 @@ export function mapApiTransactionAssignment(
     accountCode,
     accountName,
     value: a.value?.value ?? '',
+    reservationId: a.reservation ? extractUidFromResourceName(a.reservation) : null,
+  };
+}
+
+// mapApiReservation maps a V1Reservation onto the app Reservation model. The
+// resource name is organizations/{org}/reservations/{YYYY-XX}; the budget and
+// revision are taken from the budget_revision resource name.
+export function mapApiReservation(r: ApiReservation): Reservation {
+  const segments = (r.name ?? '').split('/');
+  const revisionSegments = (r.budget_revision ?? '').split('/');
+  const approval = r.approval
+    ? {
+        date: r.approval.date ? typeDateToDate(r.approval.date) : null,
+        by: r.approval.by ?? '',
+        where: r.approval.where ?? '',
+      }
+    : null;
+  return {
+    uid: r.uid ?? '',
+    slug: segments[segments.length - 1] ?? '',
+    budgetId: revisionSegments[3] ?? '',
+    revisionId: extractUidFromResourceName(r.budget_revision ?? ''),
+    accountId: extractUidFromResourceName(r.account),
+    displayName: r.display_name ?? '',
+    displayDescription: r.display_description ?? '',
+    value: new Decimal(r.value?.value ?? '0'),
+    decayTime: r.decay_time ? new Date(r.decay_time) : null,
+    isDecayed: r.is_decayed ?? false,
+    owners: r.owners ?? [],
+    approval,
+    createdAt: r.create_time ? new Date(r.create_time) : new Date(),
+    updatedAt: r.update_time ? new Date(r.update_time) : new Date(),
+    etag: r.etag ?? '',
   };
 }

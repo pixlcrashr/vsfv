@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of, delay, throwError } from 'rxjs';
 import { faker } from '@faker-js/faker';
 import { Transaction, Account, TransactionAssignment } from '../../../app/shared/models';
-import { TransactionEditDataService, CreateAssignmentParams, UpdateAssignmentParams } from '../../../app/routes/transactions/transaction-edit/transaction-edit.data-service';
+import { TransactionEditDataService, CreateAssignmentParams, UpdateAssignmentParams, TransactionReservationOption } from '../../../app/routes/transactions/transaction-edit/transaction-edit.data-service';
 
 @Injectable()
 export class MockTransactionEditDataService extends TransactionEditDataService {
@@ -21,6 +21,7 @@ export class MockTransactionEditDataService extends TransactionEditDataService {
     description: 'Mitgliedsbeitrag Q1',
     assignedAccountId: null,
     isLedgerClosed: false,
+    reservationId: null,
     accountAssignments: [
       {
         id: faker.string.uuid(),
@@ -28,6 +29,7 @@ export class MockTransactionEditDataService extends TransactionEditDataService {
         accountCode: '2.1.1',
         accountName: 'Gehälter',
         value: '1500.00',
+        reservationId: null,
       },
     ],
   };
@@ -59,6 +61,18 @@ export class MockTransactionEditDataService extends TransactionEditDataService {
     };
   }
 
+  listReservations(organizationId: string): Observable<TransactionReservationOption[]> {
+    return of([
+      { uid: 'res-mock-1', label: '2026-01 · Sommerfest 2026', isDecayed: false },
+      { uid: 'res-mock-2', label: '2026-02 · Werbung Q3', isDecayed: false },
+    ]).pipe(delay(200));
+  }
+
+  updateReservation(organizationId: string, transactionId: string, reservationUid: string | null): Observable<void> {
+    this.transaction = { ...this.transaction, reservationId: reservationUid };
+    return of(undefined).pipe(delay(200));
+  }
+
   createAssignment(organizationId: string, transactionId: string, params: CreateAssignmentParams): Observable<TransactionAssignment> {
     const existing = this.transaction.accountAssignments.find(a => a.accountId === params.accountId);
     if (existing) {
@@ -70,6 +84,7 @@ export class MockTransactionEditDataService extends TransactionEditDataService {
       accountCode: '',
       accountName: '',
       value: params.value,
+      reservationId: null,
     };
     this.transaction.accountAssignments.push(assignment);
     return of(assignment).pipe(delay(200));
@@ -92,6 +107,7 @@ export class MockTransactionEditDataService extends TransactionEditDataService {
       accountCode: '',
       accountName: '',
       value: params.value,
+      reservationId: null,
     }).pipe(delay(200));
   }
 }

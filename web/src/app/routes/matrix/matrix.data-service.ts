@@ -27,6 +27,13 @@ export interface MatrixEditableValuesByBudget {
   };
 }
 
+/** revision id -> accountId -> sum of active reservations */
+export type MatrixReservedValues = {
+  [revisionId: string]: {
+    [accountId: string]: Decimal;
+  };
+};
+
 export interface MatrixBudgetValueUpdate {
   budgetId: string;
   accountId: string;
@@ -47,6 +54,12 @@ export abstract class MatrixDataService {
 
     /** Fetches the computed actual values of the given budgets. */
     public abstract listMatrixActualValues(organizationId: string, budgetIds: string[]): Observable<MatrixActualValues>;
+
+    /**
+     * Fetches the sums of active (non-decayed) reservations per revision and
+     * account. Reservations are informational; they do not constrain values.
+     */
+    public abstract listMatrixReservedValues(organizationId: string): Observable<MatrixReservedValues>;
 
     /** Fetches the editable values of the given budgets. */
     public abstract listMatrixEditableValues(organizationId: string, budgetIds: string[]): Observable<MatrixEditableValuesByBudget[]>;

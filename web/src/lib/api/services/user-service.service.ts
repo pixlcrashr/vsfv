@@ -25,7 +25,7 @@ import { V1ListUserGroupsResponse } from '../models/v1list-user-groups-response'
 class UserServiceService extends __BaseService {
   static readonly UserServiceListUsersPath = '/v1/users';
   static readonly UserServiceBatchCheckUserPermissionsPath = '/v1/users:batchCheckPermissions';
-  static readonly UserServiceGetUserPath = '/v1/{name_22}';
+  static readonly UserServiceGetUserPath = '/v1/{name_23}';
   static readonly UserServiceCheckUserPermissionsPath = '/v1/{name}:checkPermissions';
   static readonly UserServiceListUserGroupsPath = '/v1/{name}:listGroups';
 
@@ -171,18 +171,18 @@ class UserServiceService extends __BaseService {
    *   Scope: users:read
    *   Permission: users:read
    *   Domain: global
-   * @param name_22 The resource name of the user.
+   * @param name_23 The resource name of the user.
    * Format: users/{user}
    * @return A successful response.
    */
-  UserServiceGetUserResponse(name22: string): __Observable<__StrictHttpResponse<V1User>> {
+  UserServiceGetUserResponse(name23: string): __Observable<__StrictHttpResponse<V1User>> {
     let __params = this.newParams();
     let __headers = new HttpHeaders();
     let __body: any = null;
 
     let req = new HttpRequest<any>(
       'GET',
-      this.rootUrl + `/v1/${encodeURIComponent(String(name22))}`,
+      this.rootUrl + `/v1/${encodeURIComponent(String(name23))}`,
       __body,
       {
         headers: __headers,
@@ -203,12 +203,12 @@ class UserServiceService extends __BaseService {
    *   Scope: users:read
    *   Permission: users:read
    *   Domain: global
-   * @param name_22 The resource name of the user.
+   * @param name_23 The resource name of the user.
    * Format: users/{user}
    * @return A successful response.
    */
-  UserServiceGetUser(name22: string): __Observable<V1User> {
-    return this.UserServiceGetUserResponse(name22).pipe(
+  UserServiceGetUser(name23: string): __Observable<V1User> {
+    return this.UserServiceGetUserResponse(name23).pipe(
       __map(_r => _r.body as V1User)
     );
   }

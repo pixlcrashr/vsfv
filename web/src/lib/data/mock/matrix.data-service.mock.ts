@@ -8,7 +8,7 @@ import {
   MatrixEditableValuesByBudget,
   MatrixTargetValues
 } from '../../../app/routes/matrix/matrix.data-service';
-import { MatrixDataService } from '../../../app/routes/matrix/matrix.data-service';
+import { MatrixDataService, MatrixReservedValues } from '../../../app/routes/matrix/matrix.data-service';
 import { Decimal } from 'decimal.js';
 
 
@@ -140,6 +140,19 @@ export class MockMatrixDataService extends MatrixDataService {
         ])
       )
     ).pipe(delay(500));
+  }
+
+  listMatrixReservedValues(organizationId: string): Observable<MatrixReservedValues> {
+    // A couple of small mock reservations on the first revision.
+    const firstTag = MOCK_BUDGETS[0]?.tags[0];
+    if (!firstTag) {
+      return of({}).pipe(delay(300));
+    }
+    const perAccount: { [accountId: string]: Decimal } = {};
+    for (const account of LEAF_ACCOUNTS.slice(0, 2)) {
+      perAccount[account.id] = new Decimal(faker.finance.amount({ min: 50, max: 500, dec: 2 }));
+    }
+    return of({ [firstTag.id]: perAccount }).pipe(delay(300));
   }
 
   listMatrixEditableValues(organizationId: string, budgetIds: string[]): Observable<MatrixEditableValuesByBudget[]> {

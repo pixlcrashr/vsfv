@@ -13,6 +13,7 @@ export interface V1TransactionAssignment {
    */
   create_time?: string;
   name?: string;
+  reservation?: string;
   transaction?: string;
 
   /**

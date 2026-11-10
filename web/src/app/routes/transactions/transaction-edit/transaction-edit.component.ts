@@ -19,7 +19,7 @@ import {
 } from '../../../shared/components';
 import { formatDateShort, formatCurrency, naturalCompare } from '../../../shared/utils';
 import { Transaction, Account } from '../../../shared/models';
-import { TransactionEditDataService } from './transaction-edit.data-service';
+import { TransactionEditDataService, TransactionReservationOption } from './transaction-edit.data-service';
 
 @Component({
   selector: 'app-transaction-edit',
@@ -102,6 +102,26 @@ import { TransactionEditDataService } from './transaction-edit.data-service';
                     <app-status-badge size="sm" [variant]="isFullyAssigned() ? 'success' : 'warning'">
                       <ng-container i18n>{{ isFullyAssigned() ? 'Vollständig zugeordnet' : 'Teilweise zugeordnet' }}</ng-container>
                     </app-status-badge>
+                  </div>
+
+                  <div>
+                    <label for="transaction-reservation" i18n class="block text-xs font-medium text-gray-500 mb-1">
+                      Reservierung
+                    </label>
+                    <select
+                      id="transaction-reservation"
+                      [ngModel]="selectedReservationId"
+                      (ngModelChange)="onReservationChange($event)"
+                      class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    >
+                      <option value="" i18n>Keine Reservierung</option>
+                      @for (reservation of reservations(); track reservation.uid) {
+                        <option [value]="reservation.uid">{{ reservation.label }}</option>
+                      }
+                    </select>
+                    <p i18n class="text-xs text-gray-500 mt-1">
+                      Optional: ordnet die Buchung einer Reservierung zur Nachverfolgung zu.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -237,6 +257,10 @@ export class TransactionEditComponent implements OnInit {
   readonly assignmentSaving = signal(false);
   readonly transaction = signal<Transaction | null>(null);
   readonly availableAccounts = signal<Account[]>([]);
+  readonly reservations = signal<TransactionReservationOption[]>([]);
+
+  selectedReservationId = '';
+  private originalReservationId = '';
 
   readonly selectableAccounts = computed(() =>
     this.availableAccounts().filter(a => !a.isContainer).sort((a, b) => naturalCompare(a.code, b.code))
@@ -292,6 +316,7 @@ export class TransactionEditComponent implements OnInit {
   });
 
   readonly hasUnsavedChanges = computed(() => {
+    if (this.selectedReservationId !== this.originalReservationId) return true;
     const current = this.editableAssignments();
     const original = this.originalAssignments();
     if (current.length !== original.length) return true;
@@ -311,7 +336,19 @@ export class TransactionEditComponent implements OnInit {
     if (id) {
       this.loadTransaction(id);
       this.loadAccounts();
+      this.loadReservations();
     }
+  }
+
+  private loadReservations(): void {
+    this.dataService.listReservations(this.orgId).subscribe({
+      next: (reservations) => this.reservations.set(reservations),
+      error: () => this.reservations.set([]),
+    });
+  }
+
+  onReservationChange(value: string): void {
+    this.selectedReservationId = value;
   }
 
   private loadAccounts(): void {
@@ -331,6 +368,8 @@ export class TransactionEditComponent implements OnInit {
         }));
         this.editableAssignments.set(assignments.map(a => ({ ...a })));
         this.originalAssignments.set(assignments);
+        this.selectedReservationId = transaction.reservationId ?? '';
+        this.originalReservationId = this.selectedReservationId;
         this.loading.set(false);
       },
       error: () => {
@@ -397,6 +436,11 @@ export class TransactionEditComponent implements OnInit {
     }
 
     const operations: Observable<unknown>[] = [];
+    if (this.selectedReservationId !== this.originalReservationId) {
+      operations.push(this.dataService.updateReservation(
+        this.orgId, tx.id, this.selectedReservationId || null,
+      ));
+    }
     for (const id of toDelete) {
       operations.push(this.dataService.deleteAssignment(this.orgId, tx.id, id));
     }
@@ -416,10 +460,10 @@ export class TransactionEditComponent implements OnInit {
       next: () => {
         this.loadTransaction(tx.id);
         this.assignmentSaving.set(false);
-        this.notifications.success($localize`Zuweisungen erfolgreich gespeichert`);
+        this.notifications.success($localize`Änderungen erfolgreich gespeichert`);
       },
       error: () => {
-        this.notifications.error($localize`Fehler beim Speichern der Zuweisungen`);
+        this.notifications.error($localize`Fehler beim Speichern`);
         this.assignmentSaving.set(false);
       },
     });

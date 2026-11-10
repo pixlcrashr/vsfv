@@ -49,6 +49,7 @@ export interface V1Transaction {
    * External reference identifier.
    */
   reference?: string;
+  reservation?: string;
 
   /**
    * The UUID of the transaction.

@@ -19,8 +19,8 @@ import { V1ListTransactionAssignmentsResponse } from '../models/v1list-transacti
 })
 class TransactionAssignmentServiceService extends __BaseService {
   static readonly TransactionAssignmentServiceUpdateTransactionAssignmentPath = '/v1/{assignment.name_1}';
-  static readonly TransactionAssignmentServiceDeleteTransactionAssignmentPath = '/v1/{name_15}';
-  static readonly TransactionAssignmentServiceGetTransactionAssignmentPath = '/v1/{name_21}';
+  static readonly TransactionAssignmentServiceDeleteTransactionAssignmentPath = '/v1/{name_16}';
+  static readonly TransactionAssignmentServiceGetTransactionAssignmentPath = '/v1/{name_22}';
   static readonly TransactionAssignmentServiceListTransactionAssignmentsPath = '/v1/{parent_1}/assignments';
   static readonly TransactionAssignmentServiceCreateTransactionAssignmentPath = '/v1/{parent_1}/assignments';
 
@@ -96,18 +96,18 @@ class TransactionAssignmentServiceService extends __BaseService {
    *   Scope: transactions:delete
    *   Permission: transactions:delete
    *   Domain: organization-scoped
-   * @param name_15 The resource name of the transaction assignment.
+   * @param name_16 The resource name of the transaction assignment.
    * Format: organizations/{organization}/transactions/{transaction}/assignments/{assignment}
    * @return A successful response.
    */
-  TransactionAssignmentServiceDeleteTransactionAssignmentResponse(name15: string): __Observable<__StrictHttpResponse<{}>> {
+  TransactionAssignmentServiceDeleteTransactionAssignmentResponse(name16: string): __Observable<__StrictHttpResponse<{}>> {
     let __params = this.newParams();
     let __headers = new HttpHeaders();
     let __body: any = null;
 
     let req = new HttpRequest<any>(
       'DELETE',
-      this.rootUrl + `/v1/${encodeURIComponent(String(name15))}`,
+      this.rootUrl + `/v1/${encodeURIComponent(String(name16))}`,
       __body,
       {
         headers: __headers,
@@ -128,12 +128,12 @@ class TransactionAssignmentServiceService extends __BaseService {
    *   Scope: transactions:delete
    *   Permission: transactions:delete
    *   Domain: organization-scoped
-   * @param name_15 The resource name of the transaction assignment.
+   * @param name_16 The resource name of the transaction assignment.
    * Format: organizations/{organization}/transactions/{transaction}/assignments/{assignment}
    * @return A successful response.
    */
-  TransactionAssignmentServiceDeleteTransactionAssignment(name15: string): __Observable<{}> {
-    return this.TransactionAssignmentServiceDeleteTransactionAssignmentResponse(name15).pipe(
+  TransactionAssignmentServiceDeleteTransactionAssignment(name16: string): __Observable<{}> {
+    return this.TransactionAssignmentServiceDeleteTransactionAssignmentResponse(name16).pipe(
       __map(_r => _r.body as {})
     );
   }
@@ -144,18 +144,18 @@ class TransactionAssignmentServiceService extends __BaseService {
    *   Scope: transactions:read
    *   Permission: transactions:read
    *   Domain: organization-scoped
-   * @param name_21 The resource name of the transaction assignment.
+   * @param name_22 The resource name of the transaction assignment.
    * Format: organizations/{organization}/transactions/{transaction}/assignments/{assignment}
    * @return A successful response.
    */
-  TransactionAssignmentServiceGetTransactionAssignmentResponse(name21: string): __Observable<__StrictHttpResponse<V1TransactionAssignment>> {
+  TransactionAssignmentServiceGetTransactionAssignmentResponse(name22: string): __Observable<__StrictHttpResponse<V1TransactionAssignment>> {
     let __params = this.newParams();
     let __headers = new HttpHeaders();
     let __body: any = null;
 
     let req = new HttpRequest<any>(
       'GET',
-      this.rootUrl + `/v1/${encodeURIComponent(String(name21))}`,
+      this.rootUrl + `/v1/${encodeURIComponent(String(name22))}`,
       __body,
       {
         headers: __headers,
@@ -176,12 +176,12 @@ class TransactionAssignmentServiceService extends __BaseService {
    *   Scope: transactions:read
    *   Permission: transactions:read
    *   Domain: organization-scoped
-   * @param name_21 The resource name of the transaction assignment.
+   * @param name_22 The resource name of the transaction assignment.
    * Format: organizations/{organization}/transactions/{transaction}/assignments/{assignment}
    * @return A successful response.
    */
-  TransactionAssignmentServiceGetTransactionAssignment(name21: string): __Observable<V1TransactionAssignment> {
-    return this.TransactionAssignmentServiceGetTransactionAssignmentResponse(name21).pipe(
+  TransactionAssignmentServiceGetTransactionAssignment(name22: string): __Observable<V1TransactionAssignment> {
+    return this.TransactionAssignmentServiceGetTransactionAssignmentResponse(name22).pipe(
       __map(_r => _r.body as V1TransactionAssignment)
     );
   }
@@ -205,7 +205,7 @@ class TransactionAssignmentServiceService extends __BaseService {
    * - `order_by`: Order by expression (e.g. "value desc", "create_time").
    *
    * - `filter`: Filter expression conforming to AIP-160.
-   *   Supported fields: account.
+   *   Supported fields: account, reservation.
    *   Example: "account=\"organizations/{organization}/accounts/{account}\"".
    *
    * @return A successful response.
@@ -255,7 +255,7 @@ class TransactionAssignmentServiceService extends __BaseService {
    * - `order_by`: Order by expression (e.g. "value desc", "create_time").
    *
    * - `filter`: Filter expression conforming to AIP-160.
-   *   Supported fields: account.
+   *   Supported fields: account, reservation.
    *   Example: "account=\"organizations/{organization}/accounts/{account}\"".
    *
    * @return A successful response.
@@ -349,7 +349,7 @@ module TransactionAssignmentServiceService {
     /**
      * The transaction assignment to update.
      */
-    assignment: {uid?: string, transaction?: string, account: string, value: V1Decimal, update_time?: string, create_time?: string};
+    assignment: {uid?: string, transaction?: string, account: string, value: V1Decimal, reservation?: string, update_time?: string, create_time?: string};
   }
 
   /**
@@ -381,7 +381,7 @@ module TransactionAssignmentServiceService {
 
     /**
      * Filter expression conforming to AIP-160.
-     * Supported fields: account.
+     * Supported fields: account, reservation.
      * Example: "account=\"organizations/{organization}/accounts/{account}\"".
      */
     filter?: string;

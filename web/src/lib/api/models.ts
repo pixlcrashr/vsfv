@@ -66,6 +66,7 @@ export { V1ListNestedAccountsResponse } from './models/v1list-nested-accounts-re
 export { V1ListOrganizationsResponse } from './models/v1list-organizations-response';
 export { V1ListReportTemplatesResponse } from './models/v1list-report-templates-response';
 export { V1ListReportsResponse } from './models/v1list-reports-response';
+export { V1ListReservationsResponse } from './models/v1list-reservations-response';
 export { V1ListSubmissionCommentsResponse } from './models/v1list-submission-comments-response';
 export { V1ListSubmissionItemsResponse } from './models/v1list-submission-items-response';
 export { V1ListSubmissionsResponse } from './models/v1list-submissions-response';
@@ -85,6 +86,8 @@ export { V1OrganizationSubmissionSettings } from './models/v1organization-submis
 export { V1PaymentAccountKind } from './models/v1payment-account-kind';
 export { V1Report } from './models/v1report';
 export { V1ReportTemplate } from './models/v1report-template';
+export { V1Reservation } from './models/v1reservation';
+export { V1ReservationApproval } from './models/v1reservation-approval';
 export { V1Submission } from './models/v1submission';
 export { V1SubmissionComment } from './models/v1submission-comment';
 export { V1SubmissionDirectionExpenseDetails } from './models/v1submission-direction-expense-details';

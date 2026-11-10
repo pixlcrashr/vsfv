@@ -14,6 +14,8 @@ export interface Transaction {
   assignedAccountId: string | null;
   isLedgerClosed: boolean;
   accountAssignments: TransactionAssignment[];
+  /** UID of the reservation this transaction belongs to, if any. */
+  reservationId: string | null;
 }
 
 export interface TransactionAssignment {
@@ -22,4 +24,6 @@ export interface TransactionAssignment {
   accountCode: string;
   accountName: string;
   value: string;
+  /** UID of the reservation covering this assignment, if any. */
+  reservationId: string | null;
 }

@@ -16,9 +16,10 @@ export { LedgerAccountServiceService } from './services/ledger-account-service.s
 export { CommitteeMemberServiceService } from './services/committee-member-service.service';
 export { CommitteePaymentAccountServiceService } from './services/committee-payment-account-service.service';
 export { ReportServiceService } from './services/report-service.service';
+export { ReservationServiceService } from './services/reservation-service.service';
 export { LedgerYearServiceService } from './services/ledger-year-service.service';
-export { TransactionServiceService } from './services/transaction-service.service';
 export { SubmissionServiceService } from './services/submission-service.service';
+export { TransactionServiceService } from './services/transaction-service.service';
 export { UserIdentityServiceService } from './services/user-identity-service.service';
 export { UserSettingsServiceService } from './services/user-settings-service.service';
 export { BudgetActualAccountValueServiceService } from './services/budget-actual-account-value-service.service';

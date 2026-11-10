@@ -14,6 +14,7 @@ import {
   MatrixDataService,
   MatrixTargetValues,
   MatrixActualValues,
+  MatrixReservedValues,
   MatrixEditableValuesByBudget,
   MatrixBudgetValueUpdate,
 } from '../../../app/routes/matrix/matrix.data-service';
@@ -271,6 +272,52 @@ export class HttpMatrixDataService extends MatrixDataService {
           budgetId,
           editableValues: Object.fromEntries(values),
         }));
+      }),
+    );
+  }
+
+  listMatrixReservedValues(organizationId: string): Observable<MatrixReservedValues> {
+    // The URL is built manually because the generated client URL-encodes the
+    // slashes in the parent resource name, which breaks the grpc-gateway
+    // routing (same as the target/actual value lists).
+    const baseUrl = this.budgetValueSvc.rootUrl;
+    const pageSize = 200;
+
+    const fetchPage = (pageToken?: string) => {
+      let params = new HttpParams().set('page_size', pageSize.toString());
+      if (pageToken) {
+        params = params.set('page_token', pageToken);
+      }
+      return this.http.get<{
+        reservations?: Array<{ budget_revision?: string; account?: string; value?: { value?: string }; is_decayed?: boolean }>;
+        next_page_token?: string;
+      }>(`${baseUrl}/v1/organizations/${organizationId}/reservations`, { params });
+    };
+
+    return fetchPage(undefined).pipe(
+      expand((resp) => {
+        const next = resp.next_page_token;
+        return next ? fetchPage(next) : EMPTY;
+      }),
+      map((resp) => resp.reservations ?? []),
+      toArray(),
+      map((pages) => {
+        const result: MatrixReservedValues = {};
+        for (const r of pages.flat()) {
+          // Decayed reservations no longer reserve budget.
+          if (r.is_decayed) {
+            continue;
+          }
+          const revisionId = extractUidFromResourceName(r.budget_revision ?? '');
+          const accountId = extractUidFromResourceName(r.account ?? '');
+          if (!revisionId || !accountId) {
+            continue;
+          }
+          result[revisionId] ??= {};
+          const current = result[revisionId][accountId] ?? new Decimal(0);
+          result[revisionId][accountId] = current.plus(r.value?.value ?? '0');
+        }
+        return result;
       }),
     );
   }
