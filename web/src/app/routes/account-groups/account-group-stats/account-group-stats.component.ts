@@ -229,7 +229,10 @@ export class AccountGroupStatsComponent implements OnInit {
   private loadTags(budgetId: string): void {
     this.dataService.listBudgetRevisions(this.orgId, budgetId).subscribe({
       next: (tags) => this.tags.set(tags),
-      error: () => this.tags.set([]),
+      error: () => {
+        this.tags.set([]);
+        this.notifications.error($localize`Fehler beim Laden der Tags`);
+      },
     });
   }
 

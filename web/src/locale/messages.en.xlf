@@ -3197,6 +3197,348 @@
       <trans-unit id="3847708569232549386" datatype="html">        <source>Fehler beim Hinzufügen des Mitglieds</source><context-group purpose="location">          <context context-type="sourcefile">src/app/routes/committees/committee-edit/committee-edit.component.ts</context>          <context context-type="linenumber">323</context>        </context-group><target>Error adding member</target></trans-unit>
       <trans-unit id="681889716556452978" datatype="html">        <source>Fehler beim Entfernen des Mitglieds</source><context-group purpose="location">          <context context-type="sourcefile">src/app/routes/committees/committee-edit/committee-edit.component.ts</context>          <context context-type="linenumber">335</context>        </context-group><target>Error removing member</target></trans-unit>
       <trans-unit id="1476703990411473596" datatype="html">        <source>Fehler beim Laden der Mitglieder</source><context-group purpose="location">          <context context-type="sourcefile">src/app/routes/committees/committee-edit/committee-edit.component.ts</context>          <context context-type="linenumber">344</context>        </context-group><target>Error loading members</target></trans-unit>
-    </body>
+        <trans-unit id="5764202386428225216" datatype="html">
+        <source>UND</source>
+        <target>AND</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">111,112</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">288,289</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5957179294600561972" datatype="html">
+        <source>ODER</source>
+        <target>OR</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">112,113</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">289,290</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="617099103157969443" datatype="html">
+        <source>Aufsteigend</source>
+        <target>Ascending</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">250,251</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">392,393</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5867382978473412140" datatype="html">
+        <source>Absteigend</source>
+        <target>Descending</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">251,252</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">393,394</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8973809105364153148" datatype="html">
+        <source>Aktive Filter</source>
+        <target>Active filters</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">90,91</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5757435560113212038" datatype="html">
+        <source>Aktive Sortierung</source>
+        <target>Active sorting</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">204,205</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3815090217548420342" datatype="html">
+        <source>Verknüpfung mit den vorherigen Filtern</source>
+        <target>Link to the previous filters</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">108,109</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">285,286</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="383220744180404331" datatype="html">
+        <source>Feld</source>
+        <target>Field</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">119</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">237</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">296</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">380</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5327829661702712467" datatype="html">
+        <source>Vergleich</source>
+        <target>Comparison</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">129,130</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">305,306</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5422814021855947257" datatype="html">
+        <source>Wert</source>
+        <target>Value</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">144</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">156</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">165</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">180</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">319</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">330</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">338</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">352</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/reservations/reservation-list/reservation-list.component.ts</context>
+          <context context-type="linenumber">146</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="9154446893790494879" datatype="html">
+        <source>Reihenfolge</source>
+        <target>Order</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">247,248</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">389,390</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8013009660349605206" datatype="html">
+        <source>Filter hinzufügen</source>
+        <target>Add filter</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">277,278</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">361,362</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1146557706476044511" datatype="html">
+        <source>Sortierung hinzufügen</source>
+        <target>Add sorting</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">371,372</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">400,401</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3218198245972662974" datatype="html">
+        <source>Filter entfernen</source>
+        <target>Remove filter</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">188,189</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4154248009371985770" datatype="html">
+        <source>Sortierung entfernen</source>
+        <target>Remove sorting</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">257,258</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2413312418708852105" datatype="html">
+        <source>Filter und Sortierung zurücksetzen</source>
+        <target>Reset filters and sorting</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">414,415</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8829497237648100098" datatype="html">
+        <source>Filter</source>
+        <target>Filters</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">279</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2818433485581175276" datatype="html">
+        <source>Sortierung</source>
+        <target>Sorting</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">373</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6533814055653697614" datatype="html">
+        <source>Soll-Konto</source>
+        <target>Debit account</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">647</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8456606565446783297" datatype="html">
+        <source>Haben-Konto</source>
+        <target>Credit account</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">648</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4213833323161010113" datatype="html">
+        <source>enthält</source>
+        <target>contains</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">664</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4403642259038790591" datatype="html">
+        <source>Ohne Wert wird der Filter nicht angewendet.</source>
+        <target>Without a value, the filter is not applied.</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">673</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="746165601991341945" datatype="html">
+        <source>Zum Ändern der Reihenfolge ziehen</source>
+        <target>Drag to change the order</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/budgets/budget-list/budget-list.component.ts</context>
+          <context context-type="linenumber">145,146</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">220,221</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5786692609092303225" datatype="html">
+        <source>Referenz</source>
+        <target>Reference</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-import/journal-import-assignment-dialog.component.ts</context>
+          <context context-type="linenumber">78</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-import/journal-import.component.ts</context>
+          <context context-type="linenumber">185</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">646</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">681</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7410958277614540068" datatype="html">
+        <source>Buchungsdatum</source>
+        <target>Booking date</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-import/journal-import-assignment-dialog.component.ts</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-import/journal-import.component.ts</context>
+          <context context-type="linenumber">170</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">643</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">678</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1660723591725218305" datatype="html">
+        <source>Zuordnungsstatus</source>
+        <target>Assignment status</target>
+
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/routes/journal/journal-list/journal-list.component.ts</context>
+          <context context-type="linenumber">649</context>
+        </context-group>
+      </trans-unit>
+  </body>
   </file>
 </xliff>

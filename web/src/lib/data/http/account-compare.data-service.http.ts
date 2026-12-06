@@ -55,6 +55,7 @@ export class HttpAccountCompareDataService extends AccountCompareDataService {
           code: a.display_code,
           name: a.display_name,
           parentAccountId: a.parent_account ? a.parent_account.split('/').pop() ?? null : null,
+          isArchived: a.is_archived ?? false,
         })),
       ),
     );

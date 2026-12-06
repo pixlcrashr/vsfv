@@ -41,6 +41,7 @@ export class HttpAuditLogDataService extends AuditLogDataService {
     name?: string;
     uid?: string;
     resource?: string;
+    resource_display_name?: string;
     organization?: string;
     action?: string;
     actor?: string;
@@ -58,6 +59,7 @@ export class HttpAuditLogDataService extends AuditLogDataService {
       id: e.uid ?? '',
       name: e.name ?? '',
       resource: e.resource ?? '',
+      resourceDisplayName: e.resource_display_name || undefined,
       organization: e.organization ?? '',
       organizationId: e.organization
         ? extractUidFromResourceName(e.organization) || undefined

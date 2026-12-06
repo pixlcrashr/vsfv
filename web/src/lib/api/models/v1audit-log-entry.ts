@@ -32,6 +32,14 @@ export interface V1AuditLogEntry {
   resource?: string;
 
   /**
+   * The human-readable display name of the audited object, snapshotted at
+   * the time the entry was recorded (e.g. the account's display name). Empty
+   * for resources without a display name and for entries recorded before
+   * this field existed.
+   */
+  resource_display_name?: string;
+
+  /**
    * The time at which the change was recorded.
    */
   timestamp?: string;

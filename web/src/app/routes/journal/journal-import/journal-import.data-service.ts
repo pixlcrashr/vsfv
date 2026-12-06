@@ -3,7 +3,9 @@ import { Observable } from 'rxjs';
 export type JournalImportType = 'lexware' | 'datev';
 
 export interface ImportTransaction {
-  customId: string;
+  /** Deterministic journal key the server uses for deduplication. */
+  journalKey: string;
+  /** Date-only (YYYY-MM-DD) strings as returned by the server. */
   receiptFrom: string;
   bookedAt: string;
   reference: string;
@@ -26,6 +28,8 @@ export interface AccountOption {
   id: string;
   name: string;
   isArchived: boolean;
+  /** Group (container) accounts cannot hold transaction assignments. */
+  isContainer?: boolean;
 }
 
 /** Active reservations available for assignment during import. */

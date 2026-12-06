@@ -1,4 +1,5 @@
 export { ButtonComponent, type ButtonVariant, type ButtonSize } from './button/button.component';
+export { AccountSelectComponent, type AccountSelectOption } from './account-select/account-select.component';
 export { EmptyStateComponent } from './empty-state/empty-state.component';
 export { LoadingSpinnerComponent, type SpinnerSize } from './loading-spinner/loading-spinner.component';
 export {

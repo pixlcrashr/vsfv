@@ -5,9 +5,11 @@ import {
   signal,
   computed,
   OnInit,
+  Injector,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { Dialog } from '@angular/cdk/dialog';
 import {
   PageContentLayoutComponent,
   BreadcrumbItem,
@@ -15,21 +17,22 @@ import {
   LoadingSpinnerComponent,
   NotificationService,
 } from '../../../shared/components';
-import { naturalCompare } from '../../../shared/utils';
+import { formatDateShort } from '../../../shared/utils';
 import {
   JournalImportDataService,
   ImportTransaction,
   AccountOption,
-  AccountAssignment,
   JournalImportReservation,
   JournalImportType,
 } from './journal-import.data-service';
-import { CurrencyInputComponent } from './currency-input/currency-input.component';
+import {
+  JournalImportAssignmentDialogComponent,
+  JournalImportAssignmentDialogInput,
+  JournalImportAssignmentDialogOutput,
+} from './journal-import-assignment-dialog.component';
 
 interface TransactionRow {
   transaction: ImportTransaction;
-  assignments: AccountAssignment[];
-  importing: boolean;
   imported: boolean;
   ignored: boolean;
 }
@@ -42,7 +45,6 @@ interface TransactionRow {
     PageContentLayoutComponent,
     ButtonComponent,
     LoadingSpinnerComponent,
-    CurrencyInputComponent,
   ],
   template: `
     <app-page-content-layout [breadcrumbs]="breadcrumbs">
@@ -77,7 +79,7 @@ interface TransactionRow {
                     </select>
                     @if (selectedType === 'lexware') {
                       <p i18n class="mt-1 text-xs text-gray-500">
-                        Das Lexware Journal muss als CSV mit Trennzeichen ";" exportiert sein.
+                        Das Lexware Journal muss als CSV- oder TXT-Datei mit Trennzeichen ";" exportiert sein.
                       </p>
                     }
                     @if (selectedType === 'datev') {
@@ -93,12 +95,12 @@ interface TransactionRow {
                         for="file"
                         class="block text-xs font-medium text-gray-700 mb-1"
                       >
-                        <ng-container i18n>CSV-Datei</ng-container>
+                        <ng-container i18n>Export-Datei</ng-container>
                       </label>
                       <input
                         id="file"
                         type="file"
-                        accept=".csv"
+                        [accept]="selectedType === 'lexware' ? '.csv,.txt' : '.csv'"
                         (change)="onFileSelected($event)"
                         class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 file:mr-4 file:py-1 file:px-4 file:rounded file:border-0 file:bg-blue-600 file:text-white file:cursor-pointer"
                       />
@@ -158,137 +160,68 @@ interface TransactionRow {
                 </div>
 
                 <div class="bg-white rounded-lg border border-gray-200">
-                  <div class="overflow-x-auto">
-                  <table class="min-w-full divide-y divide-gray-200">
+                  <table class="w-full table-fixed divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                       <tr>
-                        <th scope="col" class="px-2.5 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                          <ng-container i18n>Datum</ng-container>
+                        <th scope="col" class="w-[9%] px-2 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                          <ng-container i18n>Belegdatum</ng-container>
                         </th>
-                        <th scope="col" class="px-2.5 py-1.5 text-right text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                        <th scope="col" class="w-[9%] px-2 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                          <ng-container i18n>Buchungsdatum</ng-container>
+                        </th>
+                        <th scope="col" class="w-[9%] px-2 py-1.5 text-right text-[10px] font-semibold uppercase tracking-wider text-gray-500">
                           <ng-container i18n>Betrag</ng-container>
                         </th>
-                        <th scope="col" class="px-2.5 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                          <ng-container i18n>Sollkonto</ng-container>
+                        <th scope="col" class="w-[6%] px-2 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                          <ng-container i18n>S-K.</ng-container>
                         </th>
-                        <th scope="col" class="px-2.5 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                          <ng-container i18n>Habenkonto</ng-container>
+                        <th scope="col" class="w-[6%] px-2 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                          <ng-container i18n>H-K.</ng-container>
                         </th>
-                        <th scope="col" class="px-2.5 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                        <th scope="col" class="px-2 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
                           <ng-container i18n>Buchungstext</ng-container>
                         </th>
-                        <th scope="col" class="px-2.5 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                        <th scope="col" class="w-[13%] px-2 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
                           <ng-container i18n>Referenz</ng-container>
                         </th>
-                        <th scope="col" class="px-2.5 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                          <ng-container i18n>Haushaltskonto-Zuweisungen</ng-container>
+                        <th scope="col" class="w-[15%] px-2 py-1.5 text-right text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                          <ng-container i18n>Zuweisung</ng-container>
                         </th>
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200 bg-white">
-                      @for (row of pendingRows(); track row.transaction.customId) {
-                        <tr class="align-top hover:bg-gray-50 transition-colors">
-                          <td class="px-2.5 py-1.5 text-xs text-gray-900 whitespace-nowrap">{{ row.transaction.bookedAt }}</td>
-                          <td class="px-2.5 py-1.5 text-xs text-gray-900 text-right whitespace-nowrap">{{ formatCurrency(row.transaction.amount) }}</td>
-                          <td class="px-2.5 py-1.5 text-xs text-gray-900 whitespace-nowrap">
+                      @for (row of pendingRows(); track row.transaction.journalKey) {
+                        <tr class="hover:bg-gray-50 transition-colors">
+                          <td class="px-2 py-1.5 text-xs text-gray-900 whitespace-nowrap">{{ formatDateShort(row.transaction.receiptFrom) }}</td>
+                          <td class="px-2 py-1.5 text-xs text-gray-900 whitespace-nowrap">{{ formatDateShort(row.transaction.bookedAt) }}</td>
+                          <td class="px-2 py-1.5 text-xs text-gray-900 text-right whitespace-nowrap">{{ formatCurrency(row.transaction.amount) }}</td>
+                          <td class="px-2 py-1.5 text-xs text-gray-900 truncate" [title]="accountLabel(row.transaction.debitAccount, row.transaction.debitAccountName)">
                             {{ row.transaction.debitAccount }}
-                            @if (row.transaction.debitAccountName) {
-                              <span class="text-gray-400"> ({{ row.transaction.debitAccountName }})</span>
-                            }
                           </td>
-                          <td class="px-2.5 py-1.5 text-xs text-gray-900 whitespace-nowrap">
+                          <td class="px-2 py-1.5 text-xs text-gray-900 truncate" [title]="accountLabel(row.transaction.creditAccount, row.transaction.creditAccountName)">
                             {{ row.transaction.creditAccount }}
-                            @if (row.transaction.creditAccountName) {
-                              <span class="text-gray-400"> ({{ row.transaction.creditAccountName }})</span>
-                            }
                           </td>
-                          <td class="px-2.5 py-1.5 text-xs text-gray-900">
-                            <div class="max-w-[200px] truncate" [title]="row.transaction.description">
-                              {{ row.transaction.description }}
-                            </div>
+                          <td class="px-2 py-1.5 text-xs text-gray-900 truncate" [title]="row.transaction.description">
+                            {{ row.transaction.description }}
                           </td>
-                          <td class="px-2.5 py-1.5 text-xs text-gray-900 whitespace-nowrap">{{ row.transaction.reference }}</td>
-                          <td class="px-2.5 py-1.5 text-xs text-gray-900 min-w-[280px]">
-                            <!-- Account Assignments -->
-                            <div class="space-y-1">
-                              @for (assignment of row.assignments; track $index; let i = $index) {
-                                <div class="flex gap-1 items-center">
-                                  <select
-                                    [ngModel]="assignment.accountId"
-                                    (ngModelChange)="onAssignmentAccountChange(row, i, $event)"
-                                    class="flex-1 px-1.5 py-1 text-xs border border-gray-300 rounded bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                                    [class.border-red-300]="!assignment.accountId"
-                                  >
-                                    <option i18n value="">Konto wählen...</option>
-                                    @for (account of activeAccounts(); track account.id) {
-                                      <option [value]="account.id">{{ account.name }}</option>
-                                    }
-                                  </select>
-                                  <app-currency-input
-                                    [(value)]="assignment.value"
-                                  />
-                                  <select
-                                    [ngModel]="assignment.reservationId ?? ''"
-                                    (ngModelChange)="onAssignmentReservationChange(row, i, $event)"
-                                    class="px-1.5 py-1 text-xs border border-gray-300 rounded bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                                    i18n-title
-                                    title="Optionale Reservierung, die diesen Betrag abdeckt"
-                                  >
-                                    <option i18n value="">Keine Reservierung</option>
-                                    @for (reservation of reservationsForAccount(assignment.accountId); track reservation.uid) {
-                                      <option [value]="reservation.uid">
-                                        {{ reservation.revisionLabel }} · {{ reservation.displayName }}
-                                      </option>
-                                    }
-                                  </select>
-                                  <button
-                                    type="button"
-                                    (click)="removeAssignment(row, i)"
-                                    [disabled]="row.assignments.length <= 1"
-                                    class="px-1.5 py-1 text-xs text-red-600 border border-red-200 rounded hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed"
-                                  >✕</button>
-                                </div>
-                              }
-                              <button
-                                type="button"
-                                (click)="addAssignment(row)"
-                                class="w-full px-1.5 py-1 text-xs text-green-700 border border-green-200 rounded hover:bg-green-50"
-                                i18n
-                              >+ Zuweisung hinzufügen</button>
-
-                              <!-- Assignment summary -->
-                              <div class="text-right text-[10px] text-gray-400 pt-1 border-t border-gray-100">
-                                <span>{{ getAssignedTotal(row) }}</span>
-                                <span> - {{ row.transaction.amount }}</span>
-                                <span
-                                  [class.text-green-600]="isRowValid(row)"
-                                  [class.text-red-500]="!isRowValid(row)"
-                                > = {{ getAssignmentDiff(row) }}</span>
-                              </div>
-                            </div>
-
-                            <!-- Import / Ignore buttons -->
-                            <div class="flex justify-end gap-1 mt-2">
-                              <button
-                                type="button"
-                                (click)="ignoreTransaction(row)"
-                                class="px-2 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded hover:bg-gray-100"
-                                i18n
-                              >Ignorieren</button>
-                              <app-button
-                                [disabled]="!isRowValid(row) || row.importing"
-                                [loading]="row.importing"
-                                (clicked)="importSingleTransaction(row)"
-                              >
-                                <ng-container i18n>Importieren</ng-container>
-                              </app-button>
-                            </div>
+                          <td class="px-2 py-1.5 text-xs text-gray-900 truncate" [title]="row.transaction.reference">
+                            {{ row.transaction.reference }}
+                          </td>
+                          <td class="px-2 py-1.5 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              (click)="ignoreTransaction(row)"
+                              class="px-2 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded hover:bg-gray-100"
+                              i18n
+                            >Ignorieren</button>
+                            <app-button (clicked)="openImportDialog(row)">
+                              <ng-container i18n>Importieren</ng-container>
+                            </app-button>
                           </td>
                         </tr>
                       }
                     </tbody>
                   </table>
-                  </div>
                 </div>
               }
             }
@@ -302,6 +235,9 @@ export class JournalImportComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly dataService = inject(JournalImportDataService);
   private readonly notifications = inject(NotificationService);
+  private readonly dialog = inject(Dialog);
+  /** The component's environment injector, so the dialog can resolve the route-provided data service. */
+  private readonly injector = inject(Injector);
 
   private getOrgId(): string {
     let snapshot = this.route.snapshot;
@@ -321,14 +257,6 @@ export class JournalImportComponent implements OnInit {
   readonly transactions = signal<TransactionRow[] | null>(null);
   readonly closedYearsCount = signal(0);
 
-  readonly activeAccounts = computed(() =>
-    this.accounts().filter(a => !a.isArchived).sort((a, b) => naturalCompare(a.name, b.name))
-  );
-
-  readonly activeReservations = computed(() =>
-    this.reservations().filter(r => !r.isDecayed)
-  );
-
   readonly pendingRows = computed(() =>
     (this.transactions() ?? []).filter(r => !r.imported && !r.ignored)
   );
@@ -341,6 +269,9 @@ export class JournalImportComponent implements OnInit {
   ];
 
   private orgId = '';
+
+  /** Template-facing formatters (the template cannot call imports directly). */
+  protected readonly formatDateShort = formatDateShort;
 
   ngOnInit(): void {
     this.orgId = this.getOrgId();
@@ -361,16 +292,6 @@ export class JournalImportComponent implements OnInit {
       next: (reservations) => this.reservations.set(reservations),
       error: () => this.reservations.set([]),
     });
-  }
-
-  /** Active reservations of one account, labeled with revision + name. */
-  reservationsForAccount(accountId: string): JournalImportReservation[] {
-    return this.activeReservations().filter(r => r.accountId === accountId);
-  }
-
-  onAssignmentReservationChange(row: TransactionRow, index: number, value: string): void {
-    row.assignments[index] = { ...row.assignments[index], reservationId: value || undefined };
-    this.transactions.update(rows => rows ? [...rows] : null);
   }
 
   onFileSelected(event: Event): void {
@@ -400,89 +321,64 @@ export class JournalImportComponent implements OnInit {
         this.transactions.set(
           result.transactions.map(t => ({
             transaction: t,
-            assignments: [{ accountId: '', value: t.amount, reservationId: undefined }],
-            importing: false,
             imported: false,
             ignored: false,
           }))
         );
       },
-      error: () => {
-        this.notifications.error($localize`Fehler beim Hochladen der Datei`);
+      error: (err) => {
         this.uploading.set(false);
+        this.notifications.error(this.serverErrorMessage(err, $localize`Fehler beim Hochladen der Datei`));
       },
     });
   }
 
-  onAssignmentAccountChange(row: TransactionRow, index: number, value: string): void {
-    row.assignments[index] = { ...row.assignments[index], accountId: value };
+  /** Bumps the transactions signal so OnPush-bound derived values re-render. */
+  private touch(): void {
+    this.transactions.update(rows => (rows ? [...rows] : null));
   }
 
-  addAssignment(row: TransactionRow): void {
-    const remaining = this.getRemainingAmount(row);
-    row.assignments = [...row.assignments, { accountId: '', value: remaining.toFixed(2), reservationId: undefined }];
+  /** Opens the assignment dialog for one row; a successful import marks the row as done. */
+  openImportDialog(row: TransactionRow): void {
+    const dialogRef = this.dialog.open<
+      JournalImportAssignmentDialogOutput,
+      JournalImportAssignmentDialogInput
+    >(
+      JournalImportAssignmentDialogComponent,
+      {
+        backdropClass: 'cdk-overlay-dark-backdrop',
+        width: '640px',
+        data: {
+          organizationId: this.orgId,
+          transaction: row.transaction,
+          accounts: this.accounts(),
+          reservations: this.reservations(),
+        },
+        injector: this.injector,
+      },
+    );
+
+    dialogRef.closed.subscribe((result) => {
+      if (result?.imported) {
+        row.imported = true;
+        this.notifications.success($localize`Buchung wurde importiert`);
+        this.touch();
+      }
+    });
   }
 
-  removeAssignment(row: TransactionRow, index: number): void {
-    row.assignments = row.assignments.filter((_, i) => i !== index);
-  }
-
-  isRowValid(row: TransactionRow): boolean {
-    const hasUnassigned = row.assignments.some(a => !a.accountId);
-    if (hasUnassigned) return false;
-    const diff = Math.abs(this.parseAmount(this.getAssignedTotal(row)) - this.parseAmount(row.transaction.amount));
-    return diff < 0.01;
-  }
-
-  getAssignedTotal(row: TransactionRow): string {
-    const total = row.assignments.reduce((sum, a) => sum + this.parseAmount(a.value), 0);
-    return total.toFixed(2);
-  }
-
-  getAssignmentDiff(row: TransactionRow): string {
-    const diff = this.parseAmount(this.getAssignedTotal(row)) - this.parseAmount(row.transaction.amount);
-    return diff.toFixed(2);
+  /** "code (name)" for account cell tooltips; just the code when unnamed. */
+  accountLabel(code: string, name: string): string {
+    return name ? `${code} (${name})` : code;
   }
 
   formatCurrency(value: string): string {
-    const num = this.parseAmount(value);
-    return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(num);
-  }
-
-  importSingleTransaction(row: TransactionRow): void {
-    if (!this.isRowValid(row) || row.importing) return;
-
-    row.importing = true;
-
-    this.dataService.importTransaction(this.orgId, {
-      receiptFrom: row.transaction.receiptFrom,
-      bookedAt: row.transaction.bookedAt,
-      amount: row.transaction.amount,
-      description: row.transaction.description,
-      reference: row.transaction.reference,
-      debitAccount: row.transaction.debitAccount,
-      creditAccount: row.transaction.creditAccount,
-      accountAssignments: row.assignments,
-    }).subscribe({
-      next: (result) => {
-        row.importing = false;
-        if (result.success) {
-          row.imported = true;
-          this.transactions.update(rows => rows ? [...rows] : null);
-        } else {
-          this.notifications.error($localize`Fehler beim Importieren der Buchung`);
-        }
-      },
-      error: () => {
-        row.importing = false;
-        this.notifications.error($localize`Fehler beim Importieren der Buchung`);
-      },
-    });
+    return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(this.parseAmount(value));
   }
 
   ignoreTransaction(row: TransactionRow): void {
     row.ignored = true;
-    this.transactions.update(rows => rows ? [...rows] : null);
+    this.touch();
   }
 
   resetImport(): void {
@@ -492,10 +388,10 @@ export class JournalImportComponent implements OnInit {
     this.closedYearsCount.set(0);
   }
 
-  private getRemainingAmount(row: TransactionRow): number {
-    const total = this.parseAmount(row.transaction.amount);
-    const assigned = row.assignments.reduce((sum, a) => sum + this.parseAmount(a.value), 0);
-    return Math.max(0, total - assigned);
+  /** Extracts the server's legacy `{"error": "..."}` message when present. */
+  private serverErrorMessage(err: unknown, fallback: string): string {
+    const detail = (err as { error?: { error?: string } } | null | undefined)?.error?.error;
+    return typeof detail === 'string' && detail ? `${fallback}: ${detail}` : fallback;
   }
 
   private parseAmount(value: string): number {

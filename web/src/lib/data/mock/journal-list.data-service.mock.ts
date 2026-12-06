@@ -4,9 +4,19 @@ import { faker } from '@faker-js/faker';
 import {
   JournalListDataService,
   JournalEntry,
-  JournalEntryFilters,
   JournalAssignmentStatus,
 } from '../../../app/routes/journal/journal-list/journal-list.data-service';
+import {
+  EMPTY_JOURNAL_QUERY,
+  JournalOrderField,
+  JournalQuery,
+  JournalSortField,
+  matchesJournalEntry,
+} from '../../../app/routes/journal/journal-list/journal-list.query';
+
+const DEFAULT_ORDER: readonly JournalOrderField[] = [
+  { id: '', field: 'document_date', direction: 'desc' },
+];
 
 @Injectable()
 export class MockJournalListDataService extends JournalListDataService {
@@ -16,10 +26,13 @@ export class MockJournalListDataService extends JournalListDataService {
     organizationId: string,
     pageSize: number,
     pageToken: string | undefined,
-    filters: JournalEntryFilters = {},
+    query: JournalQuery = EMPTY_JOURNAL_QUERY,
   ): Observable<{ entries: JournalEntry[]; total: number; nextPageToken?: string }> {
     const page = pageToken ? parseInt(pageToken, 10) : 0;
-    const filtered = this.applyFilters(this.entries, filters);
+    const filtered = this.applySort(
+      this.entries.filter((entry) => matchesJournalEntry(entry, query.filters)),
+      query.orderBy.length > 0 ? query.orderBy : DEFAULT_ORDER,
+    );
     const start = page * pageSize;
     const end = start + pageSize;
     const paged = filtered.slice(start, end);
@@ -31,55 +44,34 @@ export class MockJournalListDataService extends JournalListDataService {
     }).pipe(delay(250));
   }
 
-  private applyFilters(entries: JournalEntry[], filters: JournalEntryFilters): JournalEntry[] {
-    const query = (filters.query ?? '').trim().toLowerCase();
-    const afterDate = filters.afterDate ? new Date(filters.afterDate) : null;
-    const beforeDate = filters.beforeDate ? new Date(filters.beforeDate) : null;
-
-    if (beforeDate) {
-      beforeDate.setHours(23, 59, 59, 999);
-    }
-
-    return entries.filter((entry) => {
-      if (afterDate && entry.documentDate < afterDate) {
-        return false;
+  /** Sorts by each order field in turn; the first one they differ on decides. */
+  private applySort(entries: JournalEntry[], orderBy: readonly JournalOrderField[]): JournalEntry[] {
+    return entries.sort((a, b) => {
+      for (const { field, direction } of orderBy) {
+        const ka = this.sortKey(a, field);
+        const kb = this.sortKey(b, field);
+        if (ka < kb) return direction === 'asc' ? -1 : 1;
+        if (ka > kb) return direction === 'asc' ? 1 : -1;
       }
-
-      if (beforeDate && entry.documentDate > beforeDate) {
-        return false;
-      }
-
-      if (
-        filters.assignmentStatus &&
-        filters.assignmentStatus !== 'all' &&
-        entry.assignmentStatus !== filters.assignmentStatus
-      ) {
-        return false;
-      }
-
-      if (!query) {
-        return true;
-      }
-
-      const assignmentsText = entry.accountAssignments
-        .map((assignment) => `${assignment.accountCode} ${assignment.accountName}`)
-        .join(' ')
-        .toLowerCase();
-
-      const haystack = [
-        entry.reference,
-        entry.description,
-        entry.debitAccountCode,
-        entry.debitAccountName,
-        entry.creditAccountCode,
-        entry.creditAccountName,
-        assignmentsText,
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      return haystack.includes(query);
+      return 0;
     });
+  }
+
+  private sortKey(entry: JournalEntry, field: JournalSortField): string | number {
+    switch (field) {
+      case 'booked_at':
+        return entry.bookedAt.getTime();
+      case 'amount':
+        return parseFloat(entry.amount);
+      case 'description':
+        return entry.description.toLowerCase();
+      case 'reference':
+        return entry.reference.toLowerCase();
+      case 'create_time':
+        return entry.id;
+      default:
+        return entry.documentDate.getTime();
+    }
   }
 
   private generateEntries(): JournalEntry[] {

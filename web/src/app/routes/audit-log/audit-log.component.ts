@@ -183,11 +183,6 @@ const ACTION_LABELS: Record<AuditLogAction, string> = {
                       <th scope="col" class="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-left text-gray-500 dark:text-gray-400">
                         <ng-container i18n>Ressource</ng-container>
                       </th>
-                      @if (isGlobalMode()) {
-                        <th scope="col" class="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-left text-gray-500 dark:text-gray-400">
-                          <ng-container i18n>Organisation</ng-container>
-                        </th>
-                      }
                       <th scope="col" class="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-left text-gray-500 dark:text-gray-400">
                         <ng-container i18n>Akteur</ng-container>
                       </th>
@@ -209,11 +204,8 @@ const ACTION_LABELS: Record<AuditLogAction, string> = {
                           </span>
                         </td>
                         <td class="px-3 py-2 text-xs text-gray-900 dark:text-gray-100">
-                          <div class="max-w-xs truncate" [title]="entry.resource">{{ entry.resource }}</div>
+                          <div class="max-w-xs truncate" [title]="entry.resource">{{ entry.resourceDisplayName || entry.resource }}</div>
                         </td>
-                        @if (isGlobalMode()) {
-                          <td class="px-3 py-2 text-xs text-gray-500 dark:text-gray-400">{{ organizationName(entry) }}</td>
-                        }
                         <td class="px-3 py-2 text-xs text-gray-500 dark:text-gray-400">
                           @if (entry.actorName) {
                             <span [title]="entry.actor">{{ entry.actorName }}</span>
@@ -464,14 +456,6 @@ export class AuditLogComponent {
       case 'UPDATE':
         return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
     }
-  }
-
-  organizationName(entry: AuditLogEntry): string {
-    if (!entry.organizationId) {
-      return '—';
-    }
-    const org = this.organizations().find((o) => o.id === entry.organizationId);
-    return org?.name ?? entry.organizationId;
   }
 
   shortActor(entry: AuditLogEntry): string {

@@ -1,4 +1,5 @@
 import { Observable } from 'rxjs';
+import type { JournalQuery } from './journal-list.query';
 
 export type JournalAssignmentStatus = 'ignored' | 'assigned' | 'partial' | 'open';
 
@@ -30,18 +31,14 @@ export interface JournalEntry {
   accountAssignments: JournalAccountAssignment[];
 }
 
-export interface JournalEntryFilters {
-  afterDate?: string;
-  beforeDate?: string;
-  query?: string;
-  assignmentStatus?: 'all' | JournalAssignmentStatus;
-}
-
 export abstract class JournalListDataService {
   /**
    * Lists transactions for an organization, each fully populated with its
    * account assignments (see {@link JournalEntry.accountAssignments}) and
    * derived {@link JournalEntry.assignmentStatus}.
+   *
+   * The query narrows the result with its filters and sorts it by its order
+   * fields; without order fields the document date is descending.
    *
    * Implementations are responsible for bulk-loading the assignments for all
    * returned transactions so that callers do not need to issue per-row
@@ -51,6 +48,6 @@ export abstract class JournalListDataService {
     organizationId: string,
     pageSize: number,
     pageToken: string | undefined,
-    filters?: JournalEntryFilters,
+    query?: JournalQuery,
   ): Observable<{ entries: JournalEntry[]; total: number; nextPageToken?: string }>;
 }

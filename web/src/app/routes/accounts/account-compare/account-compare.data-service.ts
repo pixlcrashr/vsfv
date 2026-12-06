@@ -12,6 +12,7 @@ export interface CompareAccountOption {
   name: string;
   parentAccountId?: string | null;
   depth?: number;
+  isArchived?: boolean;
 }
 
 export interface CompareAccountTransaction {

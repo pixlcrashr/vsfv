@@ -4,6 +4,7 @@ import { JournalListQueryService } from './journal-list/journal-list.query-servi
 import { JournalAssignmentEditorDataService } from './journal-list/journal-assignment-editor.data-service';
 import { LedgerYearListDataService } from '../ledger/ledger-years/ledger-year-list.data-service';
 import { JournalImportDataService } from './journal-import/journal-import.data-service';
+import { TransactionEditDataService } from '../transactions/transaction-edit/transaction-edit.data-service';
 import { environment } from '../../../environments/environment';
 import { requireAllPermissions } from '../../../lib/authz/permission.guard';
 import { Permission, Permissions } from '../../../lib/authz/permissions';
@@ -23,6 +24,9 @@ export const JOURNAL_ROUTES: Routes = [
       JournalListQueryService,
       { provide: JournalAssignmentEditorDataService, useClass: environment.dataServices.journalAssignmentEditor },
       { provide: LedgerYearListDataService, useClass: environment.dataServices.ledgerYearList },
+      // For the transaction detail dialog, which the list opens in place of the
+      // former transaction edit route.
+      { provide: TransactionEditDataService, useClass: environment.dataServices.transactionEdit },
     ],
   },
   {

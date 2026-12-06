@@ -83,8 +83,7 @@ import { AccountListDataService } from './account-list.data-service';
                   </thead>
                   <tbody class="divide-y divide-gray-200 bg-white">
                     @for (account of flatAccounts(); track account.id) {
-                      <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-3 py-1 text-xs text-gray-900 whitespace-nowrap">
+                      <tr class="hover:bg-gray-50 transition-colors">                        <td class="px-3 py-1 text-xs text-gray-900 whitespace-nowrap">
                           <app-account-code-cell [code]="account.code" [depth]="account.depth" />
                         </td>
                         <td class="px-3 py-1 text-xs text-gray-900">
@@ -138,9 +137,16 @@ import { AccountListDataService } from './account-list.data-service';
                             </a>
                           </div>
                         </td>
-                      </tr>
-                    }
-                  </tbody>
+                        </tr>
+                      }
+                      @empty {
+                        <tr>
+                          <td colspan="6" class="px-3 py-6 text-center text-xs text-gray-500" i18n>
+                            Keine Konten vorhanden.
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
                 </table>
               </div>
             </div>
@@ -165,6 +171,8 @@ export class AccountListComponent {
   readonly accounts = signal<HierarchicalAccount[]>([]);
   // The data services return a nested tree, while the hierarchy service
   // expects a flat list: collect all nodes first, otherwise children are lost.
+  // Group (container) accounts are always listed so the hierarchy stays
+  // visible.
   readonly flatAccounts = computed<HierarchicalAccount[]>(() => {
     const flat: HierarchicalAccount[] = [];
     const walk = (nodes: HierarchicalAccount[]): void => {

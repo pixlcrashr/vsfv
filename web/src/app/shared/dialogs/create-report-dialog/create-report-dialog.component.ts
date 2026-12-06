@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { FormsModule } from '@angular/forms';
-import { ButtonComponent, LoadingSpinnerComponent } from '../../components';
+import { ButtonComponent, LoadingSpinnerComponent, NotificationService } from '../../components';
 import { CreateReportDialogDataService } from './create-report-dialog.data-service';
 
 export interface CreateReportDialogInput {
@@ -104,6 +104,7 @@ export interface CreateReportDialogOutput {
 export class CreateReportDialogComponent implements OnInit {
   private readonly dialogRef = inject(DialogRef<CreateReportDialogOutput>);
   private readonly dataService = inject(CreateReportDialogDataService);
+  private readonly notifications = inject(NotificationService);
   readonly data = inject<CreateReportDialogInput>(DIALOG_DATA);
 
   readonly loadingTemplates = signal(true);
@@ -125,6 +126,7 @@ export class CreateReportDialogComponent implements OnInit {
       },
       error: () => {
         this.loadingTemplates.set(false);
+        this.notifications.error($localize`Fehler beim Laden der Berichtsvorlagen`);
       },
     });
   }
@@ -146,9 +148,20 @@ export class CreateReportDialogComponent implements OnInit {
           report,
         });
       },
-      error: () => {
+      error: (err) => {
         this.generating.set(false);
+        this.notifications.error(this.serverErrorMessage(err, $localize`Fehler beim Erstellen des Berichts`));
       },
     });
+  }
+
+  /**
+   * Extracts the server error detail when present: the grpc-gateway shape
+   * ({"message": "..."}) or the legacy `{"error": "..."}` body.
+   */
+  private serverErrorMessage(err: unknown, fallback: string): string {
+    const body = (err as { error?: { error?: string; message?: string } } | null | undefined)?.error;
+    const detail = body?.error || body?.message;
+    return typeof detail === 'string' && detail ? `${fallback}: ${detail}` : fallback;
   }
 }

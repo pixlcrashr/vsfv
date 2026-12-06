@@ -17,6 +17,7 @@ export class MockJournalImportDataService extends JournalImportDataService {
     return of([
       { id: faker.string.uuid(), name: '1-01 | Mitgliedsbeiträge', isArchived: false },
       { id: faker.string.uuid(), name: '1-02 | Spenden', isArchived: false },
+      { id: faker.string.uuid(), name: '1 | Einnahmen', isArchived: false, isContainer: true },
       { id: faker.string.uuid(), name: '2-01 | Veranstaltungen', isArchived: false },
       { id: faker.string.uuid(), name: '2-02 | Material', isArchived: false },
       { id: faker.string.uuid(), name: '3-01 | Verwaltung', isArchived: false },
@@ -50,7 +51,7 @@ export class MockJournalImportDataService extends JournalImportDataService {
       : faker.number.int({ min: 3, max: 10 });
 
     const transactions: ImportTransaction[] = Array.from({ length: count }, () => ({
-      customId: faker.string.uuid(),
+      journalKey: faker.string.uuid(),
       receiptFrom: faker.date.recent({ days: 90 }).toISOString().slice(0, 10),
       bookedAt: faker.date.recent({ days: 90 }).toISOString().slice(0, 10),
       reference: `${faker.string.alpha({ length: 2, casing: 'upper' })}${faker.number.int({ min: 100, max: 999 })}`,

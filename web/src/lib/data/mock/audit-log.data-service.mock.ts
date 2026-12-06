@@ -11,6 +11,8 @@ import { seedMockAuditHistory } from './_shared-audit-history';
 interface MockEntrySpec {
   action: AuditLogAction;
   resource: string;
+  /** Display name of the audited resource, snapshotted at write time. */
+  resourceDisplayName?: string;
   organization?: string;
   actorUid?: string;
   actorName?: string;
@@ -22,6 +24,7 @@ const MOCK_ENTRIES: MockEntrySpec[] = [
   {
     action: 'CREATE',
     resource: 'organizations/org1/accounts/demo-cash',
+    resourceDisplayName: 'Kasse',
     organization: 'org1',
     actorUid: 'user-1',
     actorName: 'Max Musterfrau',
@@ -35,6 +38,7 @@ const MOCK_ENTRIES: MockEntrySpec[] = [
   {
     action: 'UPDATE',
     resource: 'organizations/org1/accounts/demo-cash',
+    resourceDisplayName: 'Kasse (Bar)',
     organization: 'org1',
     actorUid: 'user-1',
     actorName: 'Max Musterfrau',
@@ -47,6 +51,7 @@ const MOCK_ENTRIES: MockEntrySpec[] = [
   {
     action: 'UPDATE',
     resource: 'organizations/org1/accounts/demo-old',
+    resourceDisplayName: 'Ehemaliges Konto',
     organization: 'org1',
     actorUid: 'user-2',
     actorName: 'Erika Mustermann',
@@ -58,6 +63,7 @@ const MOCK_ENTRIES: MockEntrySpec[] = [
   {
     action: 'CREATE',
     resource: 'organizations/org1/transactions/demo-txn',
+    resourceDisplayName: 'Einkauf Bioladen',
     organization: 'org1',
     actorUid: 'user-1',
     actorName: 'Max Musterfrau',
@@ -70,6 +76,7 @@ const MOCK_ENTRIES: MockEntrySpec[] = [
   {
     action: 'DELETE',
     resource: 'organizations/org1/transactions/demo-txn-old',
+    resourceDisplayName: 'Falsche Buchung',
     organization: 'org1',
     actorUid: 'user-2',
     actorName: 'Erika Mustermann',
@@ -82,6 +89,7 @@ const MOCK_ENTRIES: MockEntrySpec[] = [
   {
     action: 'CREATE',
     resource: 'users/user-3',
+    resourceDisplayName: 'Neue Person',
     actorUid: 'user-1',
     actorName: 'Max Musterfrau',
     changes: [
@@ -93,6 +101,7 @@ const MOCK_ENTRIES: MockEntrySpec[] = [
   {
     action: 'UPDATE',
     resource: 'groups/group-admins',
+    resourceDisplayName: 'Administratoren',
     actorUid: 'user-1',
     actorName: 'Max Musterfrau',
     changes: [
@@ -103,6 +112,7 @@ const MOCK_ENTRIES: MockEntrySpec[] = [
   {
     action: 'CREATE',
     resource: 'organizations/org2',
+    resourceDisplayName: 'Zweitverein',
     actorUid: 'user-1',
     actorName: 'Max Musterfrau',
     changes: [
@@ -119,6 +129,7 @@ export class MockAuditLogDataService extends AuditLogDataService {
     id: `mock-audit-${i}`,
     name: `auditLogEntries/mock-audit-${i}`,
     resource: spec.resource,
+    resourceDisplayName: spec.resourceDisplayName,
     organization: spec.organization ? `organizations/${spec.organization}` : '',
     organizationId: spec.organization,
     action: spec.action,

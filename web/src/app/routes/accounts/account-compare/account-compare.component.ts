@@ -15,12 +15,11 @@ import {
   LoadingSpinnerComponent,
   EmptyStateComponent,
   NotificationService,
+  AccountSelectComponent,
+  AccountSelectOption,
 } from '../../../shared/components';
 import { formatDateShort } from '../../../shared/utils';
-import {
-  AccountHierarchyService,
-  accountIndentLabel,
-} from '../../../shared/services/account-hierarchy.service';
+import { AccountHierarchyService } from '../../../shared/services/account-hierarchy.service';
 import {
   AccountCompareDataService,
   BudgetOption,
@@ -31,7 +30,7 @@ import {
 @Component({
   selector: 'app-account-compare',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PageContentLayoutComponent, LoadingSpinnerComponent, EmptyStateComponent],
+  imports: [FormsModule, PageContentLayoutComponent, LoadingSpinnerComponent, EmptyStateComponent, AccountSelectComponent],
   template: `
     <app-page-content-layout [breadcrumbs]="breadcrumbs">
       <div layout-content>
@@ -87,17 +86,14 @@ import {
                 </div>
 
                 <div class="mb-3">
-                  <select
-                    id="leftAccount"
-                    [(ngModel)]="leftAccountId"
-                    (ngModelChange)="onLeftAccountChange()"
-                    class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option i18n value="">Bitte auswählen...</option>
-                    @for (account of accounts(); track account.id) {
-                      <option [value]="account.id" [disabled]="isParentAccount(account.id)">{{ accountOptionLabel(account) }}</option>
-                    }
-                  </select>
+                  <app-account-select
+                    [hierarchical]="true"
+                    [options]="accountOptions()"
+                    [value]="leftAccountId"
+                    (valueChange)="onLeftAccountChange($event)"
+                    i18n-placeholder
+                    placeholder="Bitte auswählen..."
+                  />
                 </div>
 
                 @if (leftLoading()) {
@@ -162,17 +158,14 @@ import {
                 </div>
 
                 <div class="mb-3">
-                  <select
-                    id="rightAccount"
-                    [(ngModel)]="rightAccountId"
-                    (ngModelChange)="onRightAccountChange()"
-                    class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option i18n value="">Bitte auswählen...</option>
-                    @for (account of accounts(); track account.id) {
-                      <option [value]="account.id" [disabled]="isParentAccount(account.id)">{{ accountOptionLabel(account) }}</option>
-                    }
-                  </select>
+                  <app-account-select
+                    [hierarchical]="true"
+                    [options]="accountOptions()"
+                    [value]="rightAccountId"
+                    (valueChange)="onRightAccountChange($event)"
+                    i18n-placeholder
+                    placeholder="Bitte auswählen..."
+                  />
                 </div>
 
                 @if (rightLoading()) {
@@ -267,6 +260,17 @@ export class AccountCompareComponent {
       .toFixed(2),
   );
 
+  /** Dropdown options in canonical hierarchy order, with indents via depth. */
+  readonly accountOptions = computed<AccountSelectOption[]>(() =>
+    this.accounts().map((account) => ({
+      id: account.id,
+      name: `${account.code} ${account.name}`,
+      disabled: this.isParentAccount(account.id),
+      archived: account.isArchived,
+      depth: account.depth ?? 0,
+    })),
+  );
+
   constructor() {
     merge(...this.route.pathFromRoot.map(r => r.params)).pipe(
       map(params => params['orgId'] as string | undefined),
@@ -336,11 +340,13 @@ export class AccountCompareComponent {
     this.loadAccounts();
   }
 
-  onLeftAccountChange(): void {
+  onLeftAccountChange(accountId: string): void {
+    this.leftAccountId = accountId;
     this.loadTransactions('left');
   }
 
-  onRightAccountChange(): void {
+  onRightAccountChange(accountId: string): void {
+    this.rightAccountId = accountId;
     this.loadTransactions('right');
   }
 
@@ -390,10 +396,6 @@ export class AccountCompareComponent {
     }
 
     return `${account.code} ${account.name}`;
-  }
-
-  accountOptionLabel(account: CompareAccountOption): string {
-    return accountIndentLabel(account.depth ?? 0, `${account.code} ${account.name}`);
   }
 
   isParentAccount(accountId: string): boolean {

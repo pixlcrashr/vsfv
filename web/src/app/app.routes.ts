@@ -129,12 +129,6 @@ export const routes: Routes = [
         loadChildren: () => import('./routes/journal/journal.routes').then((m) => m.JOURNAL_ROUTES),
       },
       {
-        path: 'organizations/:orgId/transactions',
-        runGuardsAndResolvers: 'paramsOrQueryParamsChange',
-        loadChildren: () =>
-          import('./routes/transactions/transactions.routes').then((m) => m.TRANSACTIONS_ROUTES),
-      },
-      {
         path: 'organizations/:orgId/reports',
         runGuardsAndResolvers: 'paramsOrQueryParamsChange',
         loadChildren: () => import('./routes/reports/reports.routes').then((m) => m.REPORTS_ROUTES),

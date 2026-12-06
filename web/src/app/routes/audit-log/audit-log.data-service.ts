@@ -20,6 +20,8 @@ export interface AuditLogEntry {
   name: string;
   /** Full resource name of the audited object. */
   resource: string;
+  /** Human-readable name of the audited object, snapshotted at write time; undefined for old entries. */
+  resourceDisplayName?: string;
   /** Resource name of the owning organization (empty for global resources). */
   organization: string;
   organizationId?: string;

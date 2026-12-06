@@ -285,3 +285,20 @@ tr.cdk-drag-placeholder > td > * {
   border-top-color: rgb(96 165 250); /* blue-400 */
   border-bottom-color: rgb(96 165 250); /* blue-400 */
 }
+
+/* Journal list chip drag & drop: the preview clone is attached outside <main>,
+   where the dark-mode compatibility rules above do not reach, so the chip look
+   is spelled out here. The faded original marks where the chip will land. */
+.cdk-drag-preview.journal-chip-drag-preview {
+  border-radius: 4px;
+  opacity: 1;
+}
+
+.dark .cdk-drag-preview.journal-chip-drag-preview {
+  background-color: #374151;
+  color: #f3f4f6;
+}
+
+.journal-chip-drag-placeholder.cdk-drag-placeholder {
+  opacity: 0.4;
+}
