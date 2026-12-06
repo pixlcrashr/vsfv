@@ -35,6 +35,11 @@ type Subject struct {
 	// OrganizationID is the organization the object belongs to, or the zero
 	// value for resources not subordinated under an organization.
 	OrganizationID uuid.NullUUID
+	// ResourceDisplayName is the human-readable name of the audited object
+	// snapshotted into the entry. When left empty, Record derives it from the
+	// audited model's DisplayName/Name/Description/FileName field; custom
+	// call sites may set it explicitly.
+	ResourceDisplayName string
 }
 
 // Writer appends entries to the immutable audit log. It writes through the
@@ -67,6 +72,9 @@ func (w *Writer) Record(ctx context.Context, subj Subject, action string, before
 	if action == ActionUpdate && len(changes) == 0 {
 		return nil
 	}
+	if subj.ResourceDisplayName == "" {
+		subj.ResourceDisplayName = resourceDisplayName(before, after)
+	}
 	return w.RecordChanges(ctx, subj, action, changes)
 }
 
@@ -75,12 +83,13 @@ func (w *Writer) Record(ctx context.Context, subj Subject, action string, before
 // permissions stored in casbin).
 func (w *Writer) RecordChanges(ctx context.Context, subj Subject, action string, changes []model.AuditLogEntryChange) error {
 	entry := &model.AuditLogEntry{
-		ResourceName:   subj.ResourceName,
-		ResourceID:     subj.ResourceID,
-		OrganizationID: subj.OrganizationID,
-		Action:         action,
-		ActorID:        actorID(ctx),
-		Changes:        changes,
+		ResourceName:        subj.ResourceName,
+		ResourceID:          subj.ResourceID,
+		ResourceDisplayName: subj.ResourceDisplayName,
+		OrganizationID:      subj.OrganizationID,
+		Action:              action,
+		ActorID:             actorID(ctx),
+		Changes:             changes,
 	}
 
 	if err := w.repo.Create(ctx, entry); err != nil {
@@ -212,6 +221,43 @@ func derefModel(m any) any {
 		return nil
 	}
 	return m
+}
+
+// displayNameFields are model fields consulted in priority order when
+// snapshotting a resource's display name into an audit entry. The first
+// non-empty value wins (accounts, budgets, organizations, ... carry
+// DisplayName; users and groups carry Name; transactions and submission
+// items carry Description; submission attachments carry FileName).
+var displayNameFields = []string{"DisplayName", "Name", "Description", "FileName"}
+
+// resourceDisplayName derives a human-readable display name for the audited
+// resource from its model: the first non-empty value of the displayNameFields
+// on the after model (creations/updates) or, for deletions, on the before
+// model. Returns "" when no such field holds a value.
+func resourceDisplayName(before, after any) string {
+	m := derefModel(after)
+	if m == nil {
+		m = derefModel(before)
+	}
+	if m == nil {
+		return ""
+	}
+	v := reflect.ValueOf(m)
+	if v.Kind() != reflect.Pointer || v.Elem().Kind() != reflect.Struct {
+		return ""
+	}
+	s := v.Elem()
+
+	for _, name := range displayNameFields {
+		f := s.FieldByName(name)
+		if !f.IsValid() || f.Kind() != reflect.String {
+			continue
+		}
+		if val := f.String(); val != "" {
+			return val
+		}
+	}
+	return ""
 }
 
 // isDiffableField reports whether the field type carries auditable scalar

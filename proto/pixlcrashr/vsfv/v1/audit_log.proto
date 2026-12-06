@@ -69,6 +69,12 @@ message AuditLogEntry {
     (google.api.resource_reference) = {type: "*"}
   ];
 
+  // The human-readable display name of the audited object, snapshotted at
+  // the time the entry was recorded (e.g. the account's display name). Empty
+  // for resources without a display name and for entries recorded before
+  // this field existed.
+  string resource_display_name = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
+
   // The resource name of the organization the audited resource belongs to.
   // Empty for resources that are not subordinated under an organization
   // (e.g. users, groups, organizations themselves).

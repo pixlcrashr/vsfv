@@ -340,13 +340,14 @@ func organizationResourceName(customID string) string {
 // actorDisplayName may be empty when the actor is the system or a deleted user.
 func AuditLogEntryToProto(m *model.AuditLogEntry, orgResourceName, actorDisplayName string) *gen.AuditLogEntry {
 	e := &gen.AuditLogEntry{
-		Name:             gen.AuditLogEntryResourceName{AuditLogEntry: m.ID.String()}.String(),
-		Uid:              m.ID.String(),
-		Resource:         m.ResourceName,
-		Organization:     orgResourceName,
-		Action:           auditActionToProto(m.Action),
-		ActorDisplayName: actorDisplayName,
-		Timestamp:        ts(m.CreatedAt),
+		Name:                gen.AuditLogEntryResourceName{AuditLogEntry: m.ID.String()}.String(),
+		Uid:                 m.ID.String(),
+		Resource:            m.ResourceName,
+		ResourceDisplayName: m.ResourceDisplayName,
+		Organization:        orgResourceName,
+		Action:              auditActionToProto(m.Action),
+		ActorDisplayName:    actorDisplayName,
+		Timestamp:           ts(m.CreatedAt),
 	}
 
 	if m.ActorID.Valid {

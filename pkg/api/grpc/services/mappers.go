@@ -41,6 +41,18 @@ func protoDateToTime(d *gdate.Date) time.Time {
 	return time.Date(int(d.Year), time.Month(d.Month), int(d.Day), 0, 0, 0, 0, time.UTC)
 }
 
+// validProtoDate reports whether d is a real calendar date. time.Date
+// silently normalizes out-of-range components (month 13, day 31 of a
+// 30-day month), so callers wanting strict validation must check first.
+func validProtoDate(d *gdate.Date) bool {
+	if d == nil || d.Month < 1 || d.Month > 12 || d.Day < 1 {
+		return false
+	}
+	// Day 0 of the following month is the last day of d's month.
+	lastDay := time.Date(int(d.Year), time.Month(d.Month)+1, 0, 0, 0, 0, 0, time.UTC)
+	return int(d.Day) <= lastDay.Day()
+}
+
 // OrganizationToProto maps a model.Organization to its proto representation.
 func OrganizationToProto(m *model.Organization) *gen.Organization {
 	return &gen.Organization{

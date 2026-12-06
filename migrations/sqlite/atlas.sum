@@ -1,4 +1,4 @@
-h1:1BXfiS2VuJFQ4nG13lG8pj8o259woHryxqyM6fRbUi8=
+h1:CZyIUuf07VrWOZooav2QCDbnts4c2PAeYCtdwYE5f/Y=
 20260808000131_add-sqlite.up.sql h1:XTBhX/rk/XFLLJxmjVpxVmuiP9TZ7g8A/j/IU6Tb5bM=
 20260811133620_user-management-changes.up.sql h1:BMNdenZsE5fmP6aDaihkad0bEmgdVXxzBtlL94/TbDA=
 20260823132251_update_fields.up.sql h1:5kfESZJRnfiuBalVRfQQBXv/caoPYGL3OSBvK/horjs=
@@ -18,3 +18,4 @@ h1:1BXfiS2VuJFQ4nG13lG8pj8o259woHryxqyM6fRbUi8=
 20260928221103_add_budget_sort_order.up.sql h1:RchIe+O5PLb4mjkTaBxaAkAnAmjCdG9Xpwj75E4v0Wc=
 20261028103053_add-reservations.up.sql h1:Nbx25WWU/wuk2FP+zbYXLzXwoqpulgCwgBelAJa5IJE=
 20261101140949_add-reservation-id.up.sql h1:PXG7qPONPjgO2dDQWR1vp8iW307NUqKc6fvYBCBo1AY=
+20261127112410_add-audit-resource-display-name.up.sql h1:BU5cMUDr8pIpaIKgFvbmTdO7Bx6yZPmAlyqRnyg9rWg=

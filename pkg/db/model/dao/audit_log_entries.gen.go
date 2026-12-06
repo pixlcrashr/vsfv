@@ -30,6 +30,7 @@ func newAuditLogEntry(db *gorm.DB, opts ...gen.DOOption) auditLogEntry {
 	_auditLogEntry.ID = field.NewField(tableName, "id")
 	_auditLogEntry.ResourceName = field.NewString(tableName, "resource_name")
 	_auditLogEntry.ResourceID = field.NewField(tableName, "resource_id")
+	_auditLogEntry.ResourceDisplayName = field.NewString(tableName, "resource_display_name")
 	_auditLogEntry.OrganizationID = field.NewField(tableName, "organization_id")
 	_auditLogEntry.Action = field.NewString(tableName, "action")
 	_auditLogEntry.ActorID = field.NewField(tableName, "actor_id")
@@ -44,15 +45,16 @@ func newAuditLogEntry(db *gorm.DB, opts ...gen.DOOption) auditLogEntry {
 type auditLogEntry struct {
 	auditLogEntryDo auditLogEntryDo
 
-	ALL            field.Asterisk
-	ID             field.Field
-	ResourceName   field.String
-	ResourceID     field.Field
-	OrganizationID field.Field
-	Action         field.String
-	ActorID        field.Field
-	Changes        field.Field
-	CreatedAt      field.Time
+	ALL                 field.Asterisk
+	ID                  field.Field
+	ResourceName        field.String
+	ResourceID          field.Field
+	ResourceDisplayName field.String
+	OrganizationID      field.Field
+	Action              field.String
+	ActorID             field.Field
+	Changes             field.Field
+	CreatedAt           field.Time
 
 	fieldMap map[string]field.Expr
 }
@@ -72,6 +74,7 @@ func (a *auditLogEntry) updateTableName(table string) *auditLogEntry {
 	a.ID = field.NewField(table, "id")
 	a.ResourceName = field.NewString(table, "resource_name")
 	a.ResourceID = field.NewField(table, "resource_id")
+	a.ResourceDisplayName = field.NewString(table, "resource_display_name")
 	a.OrganizationID = field.NewField(table, "organization_id")
 	a.Action = field.NewString(table, "action")
 	a.ActorID = field.NewField(table, "actor_id")
@@ -105,10 +108,11 @@ func (a *auditLogEntry) GetFieldByName(fieldName string) (field.OrderExpr, bool)
 }
 
 func (a *auditLogEntry) fillFieldMap() {
-	a.fieldMap = make(map[string]field.Expr, 8)
+	a.fieldMap = make(map[string]field.Expr, 9)
 	a.fieldMap["id"] = a.ID
 	a.fieldMap["resource_name"] = a.ResourceName
 	a.fieldMap["resource_id"] = a.ResourceID
+	a.fieldMap["resource_display_name"] = a.ResourceDisplayName
 	a.fieldMap["organization_id"] = a.OrganizationID
 	a.fieldMap["action"] = a.Action
 	a.fieldMap["actor_id"] = a.ActorID

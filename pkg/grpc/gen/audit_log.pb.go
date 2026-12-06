@@ -94,6 +94,11 @@ type AuditLogEntry struct {
 	// The full resource name of the object this entry refers to.
 	// Format: e.g. organizations/{organization}/accounts/{account} or users/{user}
 	Resource string `protobuf:"bytes,3,opt,name=resource,proto3" json:"resource,omitempty"`
+	// The human-readable display name of the audited object, snapshotted at
+	// the time the entry was recorded (e.g. the account's display name). Empty
+	// for resources without a display name and for entries recorded before
+	// this field existed.
+	ResourceDisplayName string `protobuf:"bytes,10,opt,name=resource_display_name,json=resourceDisplayName,proto3" json:"resource_display_name,omitempty"`
 	// The resource name of the organization the audited resource belongs to.
 	// Empty for resources that are not subordinated under an organization
 	// (e.g. users, groups, organizations themselves).
@@ -164,6 +169,13 @@ func (x *AuditLogEntry) GetUid() string {
 func (x *AuditLogEntry) GetResource() string {
 	if x != nil {
 		return x.Resource
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetResourceDisplayName() string {
+	if x != nil {
+		return x.ResourceDisplayName
 	}
 	return ""
 }
@@ -467,12 +479,14 @@ var File_pixlcrashr_vsfv_v1_audit_log_proto protoreflect.FileDescriptor
 
 const file_pixlcrashr_vsfv_v1_audit_log_proto_rawDesc = "" +
 	"\n" +
-	"\"pixlcrashr/vsfv/v1/audit_log.proto\x12\x12pixlcrashr.vsfv.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf6\x05\n" +
+	"\"pixlcrashr/vsfv/v1/audit_log.proto\x12\x12pixlcrashr.vsfv.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaf\x06\n" +
 	"\rAuditLogEntry\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12\x1d\n" +
 	"\x03uid\x18\x02 \x01(\tB\v\xe0A\x03\xe2\x8c\xcf\xd7\b\x02\b\x01R\x03uid\x12%\n" +
 	"\bresource\x18\x03 \x01(\tB\t\xe0A\x03\xfaA\x03\n" +
-	"\x01*R\bresource\x12L\n" +
+	"\x01*R\bresource\x127\n" +
+	"\x15resource_display_name\x18\n" +
+	" \x01(\tB\x03\xe0A\x03R\x13resourceDisplayName\x12L\n" +
 	"\forganization\x18\x04 \x01(\tB(\xe0A\x03\xfaA\"\n" +
 	" vsfv.pixlcrashr.dev/OrganizationR\forganization\x12E\n" +
 	"\x06action\x18\x05 \x01(\x0e2(.pixlcrashr.vsfv.v1.AuditLogEntry.ActionB\x03\xe0A\x03R\x06action\x126\n" +

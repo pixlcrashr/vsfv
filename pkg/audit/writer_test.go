@@ -225,6 +225,104 @@ func TestDiffSkipsRelationsAndRendersValues(t *testing.T) {
 	}
 }
 
+func TestRecordSnapshotsResourceDisplayName(t *testing.T) {
+	gormDB := newTestDB(t)
+	ctx := context.Background()
+
+	w := NewWriter(gormDB)
+	orgID := uuid.MustParse("10000000-0000-0000-0000-000000000001")
+
+	subject := Subject{
+		ResourceName:   "organizations/org1/accounts/demo-cash",
+		ResourceID:     uuid.MustParse("20000000-0000-0000-0000-000000000001"),
+		OrganizationID: uuid.NullUUID{Valid: true, UUID: orgID},
+	}
+
+	// Creations snapshot the display name from the created model.
+	if err := w.Record(ctx, subject, ActionCreate, nil, &model.Account{
+		ID:          subject.ResourceID,
+		DisplayName: "Kasse",
+	}); err != nil {
+		t.Fatalf("record create: %v", err)
+	}
+
+	// Deletions snapshot the display name from the deleted model.
+	if err := w.Record(ctx, subject, ActionDelete, &model.Account{
+		ID:          subject.ResourceID,
+		DisplayName: "Kasse",
+	}, nil); err != nil {
+		t.Fatalf("record delete: %v", err)
+	}
+
+	// Models without any naming field leave the display name empty.
+	if err := w.RecordChanges(ctx, Subject{
+		ResourceName: "users/user-1",
+		ResourceID:   uuid.MustParse("30000000-0000-0000-0000-000000000003"),
+	}, ActionCreate, nil); err != nil {
+		t.Fatalf("record changes: %v", err)
+	}
+
+	// An explicitly set display name on the subject wins over the derived one.
+	if err := w.Record(ctx, Subject{
+		ResourceName:        "users/user-2",
+		ResourceID:          uuid.MustParse("30000000-0000-0000-0000-000000000004"),
+		ResourceDisplayName: "Explicit",
+	}, ActionCreate, nil, &model.User{
+		ID:   uuid.MustParse("30000000-0000-0000-0000-000000000004"),
+		Name: "Derived",
+	}); err != nil {
+		t.Fatalf("record with explicit name: %v", err)
+	}
+
+	repo := repository.NewAuditLogEntryRepository(gormDB)
+	entries, _, err := repo.List(ctx, repository.ListAuditLogEntriesParams{
+		Page:     1,
+		PageSize: 10,
+	})
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(entries) != 4 {
+		t.Fatalf("expected 4 entries, got %d", len(entries))
+	}
+
+	byAction := map[string]string{}
+	for _, e := range entries {
+		byAction[e.Action+"|"+e.ResourceName] = e.ResourceDisplayName
+	}
+	if got := byAction[ActionCreate+"|"+subject.ResourceName]; got != "Kasse" {
+		t.Fatalf("create entry display name: %q", got)
+	}
+	if got := byAction[ActionDelete+"|"+subject.ResourceName]; got != "Kasse" {
+		t.Fatalf("delete entry display name: %q", got)
+	}
+	if got := byAction[ActionCreate+"|users/user-1"]; got != "" {
+		t.Fatalf("entry without naming field must have empty display name, got %q", got)
+	}
+	if got := byAction[ActionCreate+"|users/user-2"]; got != "Explicit" {
+		t.Fatalf("explicit display name must win over the derived one, got %q", got)
+	}
+}
+
+func TestResourceDisplayNameFallbackOrder(t *testing.T) {
+	// DisplayName wins over Name.
+	if got := resourceDisplayName(nil, &model.Organization{DisplayName: "Org", DisplayDescription: "d"}); got != "Org" {
+		t.Fatalf("expected DisplayName, got %q", got)
+	}
+	// Name is used when no DisplayName exists.
+	if got := resourceDisplayName(nil, &model.User{Name: "Person"}); got != "Person" {
+		t.Fatalf("expected Name, got %q", got)
+	}
+	// Deletions fall back to the before model.
+	if got := resourceDisplayName(&model.Transaction_{Description: "Einkauf"}, nil); got != "Einkauf" {
+		t.Fatalf("expected before-model Description on delete, got %q", got)
+	}
+	// No matching field yields an empty name.
+	if got := resourceDisplayName(nil, nil); got != "" {
+		t.Fatalf("expected empty name, got %q", got)
+	}
+}
+
 func TestOptionalFieldsDiff(t *testing.T) {
 	// Exercise the optional.Optional-style updates indirectly through the
 	// budget model, which carries sql.NullTime-like fields.

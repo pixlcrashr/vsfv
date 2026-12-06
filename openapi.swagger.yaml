@@ -6256,6 +6256,14 @@ definitions:
           The full resource name of the object this entry refers to.
           Format: e.g. organizations/{organization}/accounts/{account} or users/{user}
         readOnly: true
+      resource_display_name:
+        type: string
+        description: |-
+          The human-readable display name of the audited object, snapshotted at
+          the time the entry was recorded (e.g. the account's display name). Empty
+          for resources without a display name and for entries recorded before
+          this field existed.
+        readOnly: true
       organization:
         type: string
         title: |-

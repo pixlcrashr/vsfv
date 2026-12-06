@@ -29,6 +29,12 @@ type AuditLogEntry struct {
 	ResourceName string `gorm:"not null;index:idx_audit_log_entries_resource_name"`
 	// ResourceID is the primary key (UUID) of the audited object.
 	ResourceID uuid.UUID `gorm:"type:uuid;not null;index:idx_audit_log_entries_resource_id"`
+	// ResourceDisplayName is the human-readable name of the audited object
+	// (e.g. the account's display name) snapshotted at the time of the change,
+	// so entries stay meaningful after the resource is deleted. Empty for
+	// resources without a display name and for entries written before this
+	// field existed.
+	ResourceDisplayName string `gorm:"not null;default:''"`
 	// OrganizationID is the organization the audited object belongs to, or
 	// nil for resources not subordinated under an organization.
 	OrganizationID uuid.NullUUID `gorm:"type:uuid;index:idx_audit_log_entries_organization_id"`

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/pixlcrashr/vsfv/pkg/api/grpc/services/pagetoken"
@@ -26,6 +27,7 @@ var (
 	statusBudgetRevisionNotFound          = status.New(codes.NotFound, "budget revision not found")
 	statusBudgetRevisionAlreadyExists     = status.New(codes.AlreadyExists, "budget revision with this ID already exists")
 	statusRevisionRequired                = status.New(codes.InvalidArgument, "revision is required")
+	statusInvalidBudgetRevisionDate       = status.New(codes.InvalidArgument, "invalid budget revision date")
 	statusFailedGetBudgetRevision         = status.New(codes.Internal, "failed to get budget revision")
 	statusFailedListBudgetRevisions       = status.New(codes.Internal, "failed to list budget revisions")
 	statusFailedCreateBudgetRevision      = status.New(codes.Internal, "failed to create budget revision")
@@ -346,7 +348,17 @@ func (s *budgetRevisionServiceServer) CreateBudgetRevision(ctx context.Context, 
 			CustomID:           req.BudgetRevisionId,
 		}
 		if req.Revision.Date != nil {
+			// Strict calendar validation: protoDateToTime would silently
+			// normalize out-of-range month/day values (e.g. 2026-02-30).
+			if !validProtoDate(req.Revision.Date) {
+				return nil, &ServerError{Status: statusInvalidBudgetRevisionDate}
+			}
 			params.Date = protoDateToTime(req.Revision.Date)
+		} else {
+			// Default a missing date to today (UTC); storing the zero time
+			// would render as 0001-01-01.
+			now := time.Now().UTC()
+			params.Date = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
 		}
 
 		m, err := repo.CreateWithSnapshot(ctx, params)

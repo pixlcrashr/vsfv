@@ -8,6 +8,7 @@ import (
 	"github.com/pixlcrashr/vsfv/pkg/api/attachments"
 	"github.com/pixlcrashr/vsfv/pkg/api/humax"
 	"github.com/pixlcrashr/vsfv/pkg/api/importexport/xmlformat"
+	"github.com/pixlcrashr/vsfv/pkg/api/journalimport"
 	"github.com/pixlcrashr/vsfv/pkg/audit"
 	"github.com/pixlcrashr/vsfv/pkg/auth"
 	"github.com/pixlcrashr/vsfv/pkg/authz"
@@ -32,5 +33,9 @@ func RegisterRoutes(api huma.API, db *gorm.DB, authSrv *auth.Server, enforcer *a
 		Enforcer: enforcer,
 		Storage:  fileStorage,
 		Audits:   audits,
+	})
+	journalimport.RegisterRoutes(api, db, &journalimport.Deps{
+		Auth:     authDeps,
+		Enforcer: enforcer,
 	})
 }
